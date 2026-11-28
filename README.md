@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip"><b>Download Attic Shelf 0.1.0</b></a>
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.1/Attic-Shelf-0.1.1.zip"><b>Download Attic Shelf 0.1.1</b></a>
   ·
-  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0">Release notes</a>
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.1">Release notes</a>
   ·
   <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases">All releases</a>
 </p>
@@ -58,7 +58,7 @@ Everything lives in one panel that opens from the menu bar icon. In the settings
 
 ## Install
 
-1. Download [`Attic-Shelf-0.1.0.zip`](https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip) (latest release: [v0.1.0](https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0)).
+1. Download [`Attic-Shelf-0.1.1.zip`](https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.1/Attic-Shelf-0.1.1.zip) (latest release: [v0.1.1](https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.1)).
 2. Unzip it and drag **Attic Shelf** to `/Applications`.
 3. The app is not notarized by Apple, so macOS blocks the first launch. Open it once with right-click ▸ **Open**, or run:
 
