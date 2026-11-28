@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PanelView: View {
     @Environment(PanelNavigation.self) private var navigation
+    @Environment(AppServices.self) private var services
 
     var body: some View {
         GlassEffectContainer(spacing: Theme.spacing) {
@@ -18,14 +19,15 @@ struct PanelView: View {
             .padding(Theme.spacing)
         }
         .frame(width: Theme.panelWidth)
+        .onAppear {
+            Task { await services.claude.refresh(force: false) }
+        }
         .tint(.primary)
     }
 
     private var home: some View {
         VStack(spacing: Theme.spacing) {
-            ModuleCard(title: "Attic Shelf", systemImage: "books.vertical") {
-                Text("Pronto").foregroundStyle(.secondary)
-            }
+            ClaudeCard(store: services.claude)
             footer
         }
     }
