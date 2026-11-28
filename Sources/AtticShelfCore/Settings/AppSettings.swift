@@ -7,11 +7,11 @@ public enum Module: String, CaseIterable, Codable, Sendable {
     public var title: String {
         switch self {
         case .claude: "Claude"
-        case .system: "Sistema"
-        case .battery: "Bateria"
+        case .system: "System"
+        case .battery: "Battery"
         case .clipboard: "Clipboard"
-        case .windows: "Janelas"
-        case .cleaning: "Limpar teclado"
+        case .windows: "Windows"
+        case .cleaning: "Keyboard cleaning"
         }
     }
 }
@@ -21,10 +21,10 @@ public enum MenuBarText: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .none: "Nada"
-        case .claudeSession: "Sessão Claude"
+        case .none: "Nothing"
+        case .claudeSession: "Claude session"
         case .cpu: "CPU"
-        case .battery: "Bateria"
+        case .battery: "Battery"
         }
     }
 }

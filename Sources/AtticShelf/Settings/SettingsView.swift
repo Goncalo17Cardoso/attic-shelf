@@ -10,13 +10,13 @@ struct SettingsView: View {
     private var settings: SettingsStore { services.settings }
 
     var body: some View {
-        SubpageView(title: "Definições") {
+        SubpageView(title: "Settings") {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.spacing) {
-                    section("Módulos") { modules }
-                    section("Barra de menus") { menuBar }
-                    section("Atalhos") { hotkeys }
-                    section("Permissões") { permissions }
+                    section("Modules") { modules }
+                    section("Menu bar") { menuBar }
+                    section("Shortcuts") { hotkeys }
+                    section("Permissions") { permissions }
                 }
             }
             .frame(height: 440)
@@ -69,14 +69,14 @@ struct SettingsView: View {
 
     private var menuBar: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("Texto ao lado do ícone", selection: Binding(
+            Picker("Text next to the icon", selection: Binding(
                 get: { settings.settings.menuBarText },
                 set: { settings.settings.menuBarText = $0; services.apply(settings.settings) }
             )) {
                 ForEach(MenuBarText.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .font(.callout)
-            Toggle("Abrir no arranque", isOn: Binding(
+            Toggle("Launch at login", isOn: Binding(
                 get: { launchAtLogin },
                 set: { enabled in
                     do {
@@ -106,11 +106,11 @@ struct SettingsView: View {
                 }
             }
             HStack {
-                Text("Alternar janelas").font(.callout)
+                Text("Switch windows").font(.callout)
                 Spacer()
                 Text("⌥⇥").font(.callout.monospaced()).foregroundStyle(.secondary)
             }
-            Button("Repor atalhos") {
+            Button("Reset shortcuts") {
                 settings.settings.hotkeys = HotkeyAction.defaults
                 services.apply(settings.settings)
             }
@@ -124,12 +124,12 @@ struct SettingsView: View {
     private var permissions: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Acessibilidade").font(.callout)
+                Text("Accessibility").font(.callout)
                 Spacer()
                 if accessibility {
-                    Text("Concedida").font(.callout).foregroundStyle(.secondary)
+                    Text("Granted").font(.callout).foregroundStyle(.secondary)
                 } else {
-                    Button("Dar acesso") {
+                    Button("Grant access") {
                         Accessibility.request()
                         Accessibility.openSettings()
                     }
@@ -147,12 +147,12 @@ struct SettingsView: View {
 
     private var claudeStatus: String {
         switch services.claude.state {
-        case .loaded: "Ligado"
-        case .loading: "A verificar…"
-        case .noCredentials: "Sem sessão"
-        case .sessionExpired: "Sessão expirada"
-        case .accessDenied: "Acesso recusado"
-        case .unavailable: "Sem ligação"
+        case .loaded: "Connected"
+        case .loading: "Checking…"
+        case .noCredentials: "Not signed in"
+        case .sessionExpired: "Session expired"
+        case .accessDenied: "Access denied"
+        case .unavailable: "Offline"
         }
     }
 }

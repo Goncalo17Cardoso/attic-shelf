@@ -69,15 +69,15 @@ struct CleaningOverlay: View {
             VStack(spacing: 16) {
                 Image(systemName: "keyboard")
                     .font(.system(size: 44, weight: .light))
-                Text("A limpar o teclado")
+                Text("Cleaning the keyboard")
                     .font(.title.weight(.semibold))
-                Text("Termina sozinho em \(cleaner.secondsLeft) s")
+                Text("Ends by itself in \(cleaner.secondsLeft) s")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .contentTransition(.numericText(countsDown: true))
                     .animation(Motion.quick, value: cleaner.secondsLeft)
-                Button("Terminar") { cleaner.stop() }
+                Button("Done") { cleaner.stop() }
                     .glassButtonStyle()
                     .controlSize(.large)
             }
@@ -95,11 +95,11 @@ struct CleaningCard: View {
     let controller: CleaningController
 
     var body: some View {
-        ModuleCard(title: "Teclado", systemImage: "keyboard") {
+        ModuleCard(title: "Keyboard", systemImage: "keyboard") {
             Button {
                 controller.start()
             } label: {
-                Text("Limpar teclado").frame(maxWidth: .infinity)
+                Text("Clean keyboard").frame(maxWidth: .infinity)
             }
             .glassButtonStyle()
         }

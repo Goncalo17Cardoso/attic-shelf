@@ -8,28 +8,28 @@ struct ClaudeCard: View {
         ModuleCard(title: "Claude", systemImage: "sparkle") {
             switch store.state {
             case .loading:
-                Text("A carregar…").foregroundStyle(.secondary)
+                Text("Loading…").foregroundStyle(.secondary)
             case .noCredentials:
-                Text("Inicia sessão no Claude Code para ver o uso").foregroundStyle(.secondary)
+                Text("Sign in to Claude Code to see your usage").foregroundStyle(.secondary)
             case .sessionExpired:
-                Text("Sessão expirada — abre o Claude Code").foregroundStyle(.secondary)
+                Text("Session expired — open Claude Code").foregroundStyle(.secondary)
             case .accessDenied:
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Acesso ao Keychain recusado.").foregroundStyle(.secondary)
-                    Button("Tentar de novo") { Task { await store.retry() } }
+                    Text("Keychain access was denied.").foregroundStyle(.secondary)
+                    Button("Try again") { Task { await store.retry() } }
                         .buttonStyle(.plain)
                         .font(.callout.weight(.semibold))
                 }
             case .unavailable:
-                Text("Sem ligação. A tentar de novo em breve.").foregroundStyle(.secondary)
+                Text("Offline. Trying again soon.").foregroundStyle(.secondary)
             case .loaded(let usage):
                 // Re-render every minute so the countdown stays current.
                 TimelineView(.periodic(from: .now, by: 60)) { context in
                     VStack(alignment: .leading, spacing: 10) {
-                        UsageRow(label: "Sessão", window: usage.fiveHour, now: context.date)
-                        UsageRow(label: "Semana", window: usage.sevenDay, now: context.date)
+                        UsageRow(label: "Session", window: usage.fiveHour, now: context.date)
+                        UsageRow(label: "Week", window: usage.sevenDay, now: context.date)
                         if store.isStale {
-                            Text("desatualizado").font(.caption2).foregroundStyle(.tertiary)
+                            Text("out of date").font(.caption2).foregroundStyle(.tertiary)
                         }
                     }
                 }

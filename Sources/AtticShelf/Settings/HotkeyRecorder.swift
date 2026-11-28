@@ -13,7 +13,7 @@ struct HotkeyRecorder: View {
         Button {
             recording ? stop() : start()
         } label: {
-            Text(recording ? "Carrega nas teclas…" : (hotkey?.display ?? "—"))
+            Text(recording ? "Press keys…" : (hotkey?.display ?? "—"))
                 .font(.callout.monospaced())
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)

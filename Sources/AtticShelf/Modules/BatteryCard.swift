@@ -5,7 +5,7 @@ struct BatteryCard: View {
     let state: BatteryState
 
     var body: some View {
-        ModuleCard(title: "Bateria", systemImage: symbol) {
+        ModuleCard(title: "Battery", systemImage: symbol) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(state.percent)%")
@@ -34,16 +34,16 @@ struct BatteryCard: View {
     private var statusText: String {
         let time = state.minutesRemaining.map(Self.duration)
         switch state.status {
-        case .charging: return time.map { "A carregar · \($0) até cheia" } ?? "A carregar"
-        case .charged: return "Carregada"
-        case .onBattery: return time.map { "Na bateria · \($0)" } ?? "Na bateria"
+        case .charging: return time.map { "Charging · \($0) until full" } ?? "Charging"
+        case .charged: return "Charged"
+        case .onBattery: return time.map { "On battery · \($0) left" } ?? "On battery"
         }
     }
 
     private var details: String? {
         let parts = [
-            state.cycleCount.map { "\($0) ciclos" },
-            state.healthPercent.map { "saúde \($0)%" },
+            state.cycleCount.map { "\($0) cycles" },
+            state.healthPercent.map { "health \($0)%" },
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

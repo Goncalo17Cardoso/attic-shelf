@@ -7,20 +7,20 @@ struct WindowsCard: View {
     var previewTrusted = false
 
     private let grid: [(WindowPosition, String, String)] = [
-        (.leftHalf, "rectangle.lefthalf.filled", "Metade esquerda"),
-        (.rightHalf, "rectangle.righthalf.filled", "Metade direita"),
-        (.topHalf, "rectangle.tophalf.filled", "Metade de cima"),
-        (.bottomHalf, "rectangle.bottomhalf.filled", "Metade de baixo"),
-        (.maximize, "rectangle.fill", "Maximizar"),
-        (.topLeft, "rectangle.inset.topleft.filled", "Quarto superior esquerdo"),
-        (.topRight, "rectangle.inset.topright.filled", "Quarto superior direito"),
-        (.bottomLeft, "rectangle.inset.bottomleft.filled", "Quarto inferior esquerdo"),
-        (.bottomRight, "rectangle.inset.bottomright.filled", "Quarto inferior direito"),
-        (.center, "rectangle.center.inset.filled", "Centrar"),
+        (.leftHalf, "rectangle.lefthalf.filled", "Left half"),
+        (.rightHalf, "rectangle.righthalf.filled", "Right half"),
+        (.topHalf, "rectangle.tophalf.filled", "Top half"),
+        (.bottomHalf, "rectangle.bottomhalf.filled", "Bottom half"),
+        (.maximize, "rectangle.fill", "Maximize"),
+        (.topLeft, "rectangle.inset.topleft.filled", "Top left quarter"),
+        (.topRight, "rectangle.inset.topright.filled", "Top right quarter"),
+        (.bottomLeft, "rectangle.inset.bottomleft.filled", "Bottom left quarter"),
+        (.bottomRight, "rectangle.inset.bottomright.filled", "Bottom right quarter"),
+        (.center, "rectangle.center.inset.filled", "Center"),
     ]
 
     var body: some View {
-        ModuleCard(title: "Janelas", systemImage: "macwindow") {
+        ModuleCard(title: "Windows", systemImage: "macwindow") {
             if trusted || previewTrusted {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                     ForEach(grid, id: \.1) { position, symbol, help in
@@ -36,7 +36,7 @@ struct WindowsCard: View {
                     }
                 }
             } else {
-                PermissionRow(text: "A gestão de janelas precisa de acesso de Acessibilidade.")
+                PermissionRow(text: "Window management needs Accessibility access.")
             }
         }
         .onAppear { trusted = Accessibility.isTrusted }
@@ -49,7 +49,7 @@ struct PermissionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(text).font(.callout).foregroundStyle(.secondary)
-            Button("Dar acesso de Acessibilidade") {
+            Button("Grant Accessibility access") {
                 Accessibility.request()
                 Accessibility.openSettings()
             }

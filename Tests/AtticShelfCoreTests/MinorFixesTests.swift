@@ -33,7 +33,7 @@ import Testing
     @Test func longPastResetSaysNothing() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(ResetText.make(resetsAt: now.addingTimeInterval(-3600), now: now) == nil)
-        #expect(ResetText.make(resetsAt: now.addingTimeInterval(-30), now: now) == "a reiniciar")
+        #expect(ResetText.make(resetsAt: now.addingTimeInterval(-30), now: now) == "resetting now")
     }
 }
 

@@ -10,7 +10,7 @@ struct ClipboardCard: View {
         ModuleCard(title: "Clipboard", systemImage: "doc.on.clipboard") {
             let latest = store.history.items.prefix(3)
             if latest.isEmpty {
-                Text("Nada copiado ainda").foregroundStyle(.secondary)
+                Text("Nothing copied yet").foregroundStyle(.secondary)
             } else {
                 VStack(spacing: 2) {
                     ForEach(latest) { item in
@@ -20,7 +20,7 @@ struct ClipboardCard: View {
                 }
                 .animation(Motion.spring, value: latest.map(\.id))
             }
-            Button("Ver tudo") { navigation.go(.clipboard) }
+            Button("Show all") { navigation.go(.clipboard) }
                 .buttonStyle(.borderless)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -43,7 +43,7 @@ struct ClipboardRow: View {
                         .aspectRatio(contentMode: .fit)
                         .frame(height: 28)
                         .clipShape(.rect(cornerRadius: 4))
-                    Text("Imagem").foregroundStyle(.secondary)
+                    Text("Image").foregroundStyle(.secondary)
                 } else {
                     Text(item.text?.replacingOccurrences(of: "\n", with: " ") ?? "")
                         .lineLimit(1)
@@ -61,8 +61,8 @@ struct ClipboardRow: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button(item.pinned ? "Desafixar" : "Fixar") { store.togglePin(item.id) }
-            Button("Apagar") { store.remove(item.id) }
+            Button(item.pinned ? "Unpin" : "Pin") { store.togglePin(item.id) }
+            Button("Delete") { store.remove(item.id) }
         }
     }
 }
@@ -74,7 +74,7 @@ struct ClipboardListView: View {
 
     var body: some View {
         SubpageView(title: "Clipboard") {
-            TextField("Pesquisar", text: $query)
+            TextField("Search", text: $query)
                 .textFieldStyle(.plain)
                 .padding(8)
                 .glassSurface(cornerRadius: 8)
@@ -95,7 +95,7 @@ struct ClipboardListView: View {
             .frame(height: 320)
             HStack {
                 Spacer()
-                Button("Limpar") { store.clearUnpinned() }
+                Button("Clear") { store.clearUnpinned() }
                     .buttonStyle(.borderless)
                     .foregroundStyle(.secondary)
             }
@@ -115,7 +115,7 @@ struct ClipboardPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Pesquisar no clipboard", text: $query)
+            TextField("Search clipboard", text: $query)
                 .textFieldStyle(.plain)
                 .font(.title3)
                 .focused($focused)
@@ -135,7 +135,7 @@ struct ClipboardPicker: View {
                 .onChange(of: selection) { withAnimation(Motion.quick) { proxy.scrollTo(selection) } }
             }
             if results.isEmpty {
-                Text("Sem resultados").foregroundStyle(.secondary)
+                Text("No results").foregroundStyle(.secondary)
             }
         }
         .padding(Theme.spacing)

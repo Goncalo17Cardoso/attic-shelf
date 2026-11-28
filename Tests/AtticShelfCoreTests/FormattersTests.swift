@@ -3,7 +3,7 @@ import Testing
 
 @Suite struct FormattersTests {
     @Test func bytes() {
-        #expect(Formatters.bytes(1_288_490_189) == "1,2 GB")
+        #expect(Formatters.bytes(1_288_490_189) == "1.2 GB")
         #expect(Formatters.bytes(0) == "0 B")
     }
 

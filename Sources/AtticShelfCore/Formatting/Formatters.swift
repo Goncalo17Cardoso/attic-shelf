@@ -1,6 +1,6 @@
 import Foundation
 
-/// Compact, Portuguese-formatted numbers for the panel.
+/// Compact numbers for the panel.
 public enum Formatters {
     private static let units = ["B", "KB", "MB", "GB", "TB"]
 
@@ -30,7 +30,7 @@ public enum Formatters {
         if index < 2 {
             return "\(Int(amount.rounded())) \(units[index])"
         }
-        let text = String(format: "%.1f", amount).replacingOccurrences(of: ".", with: ",")
+        let text = String(format: "%.1f", amount)
         return "\(text) \(units[index])"
     }
 }

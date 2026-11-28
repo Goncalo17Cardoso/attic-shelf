@@ -33,7 +33,7 @@
 
 <p align="center"><sub>Main panel · <code>⌥Tab</code> window switcher · <code>⌃⌥V</code> clipboard history</sub></p>
 
-> The images are rendered from the app's real views, with sample data for Claude, the clipboard and the switcher. The glass is simplified: real Liquid Glass is only drawn on screen. The app's interface is in Portuguese (Portugal). To render the images again:
+> The images are rendered from the app's real views, with sample data for Claude, the clipboard and the switcher. The glass is simplified: real Liquid Glass is only drawn on screen. To render the images again:
 > `"build/Attic Shelf.app/Contents/MacOS/AtticShelf" --render-previews assets/screenshots`
 
 ## Features

@@ -35,7 +35,7 @@ public struct Hotkey: Codable, Hashable, Sendable {
         11: "B", 12: "Q", 13: "W", 14: "E", 15: "R", 16: "Y", 17: "T", 31: "O", 32: "U",
         34: "I", 35: "P", 37: "L", 38: "J", 40: "K", 45: "N", 46: "M",
         18: "1", 19: "2", 20: "3", 21: "4", 23: "5", 22: "6", 26: "7", 28: "8", 25: "9", 29: "0",
-        36: "↩", 48: "⇥", 49: "Espaço", 51: "⌫", 53: "⎋",
+        36: "↩", 48: "⇥", 49: "Space", 51: "⌫", 53: "⎋",
         123: "←", 124: "→", 125: "↓", 126: "↑",
     ]
 }
@@ -57,17 +57,17 @@ public enum HotkeyAction: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .leftHalf: "Metade esquerda"
-        case .rightHalf: "Metade direita"
-        case .topHalf: "Metade de cima"
-        case .bottomHalf: "Metade de baixo"
-        case .topLeft: "Quarto superior esquerdo"
-        case .topRight: "Quarto superior direito"
-        case .bottomLeft: "Quarto inferior esquerdo"
-        case .bottomRight: "Quarto inferior direito"
-        case .maximize: "Maximizar"
-        case .center: "Centrar"
-        case .clipboard: "Histórico do clipboard"
+        case .leftHalf: "Left half"
+        case .rightHalf: "Right half"
+        case .topHalf: "Top half"
+        case .bottomHalf: "Bottom half"
+        case .topLeft: "Top left quarter"
+        case .topRight: "Top right quarter"
+        case .bottomLeft: "Bottom left quarter"
+        case .bottomRight: "Bottom right quarter"
+        case .maximize: "Maximize"
+        case .center: "Center"
+        case .clipboard: "Clipboard history"
         }
     }
 }

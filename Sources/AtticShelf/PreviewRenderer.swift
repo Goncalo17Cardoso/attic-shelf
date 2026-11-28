@@ -41,7 +41,7 @@ enum PreviewRenderer {
         let clipboardFolder = FileManager.default.temporaryDirectory.appending(path: "attic-shelf-preview-\(UUID().uuidString)")
         let clipboard = ClipboardStore(folder: clipboardFolder, pasteboard: board)
         clipboard.start()
-        for text in ["git commit -m \"feat: menu bar\"", "https://github.com/Goncalo17Cardoso/attic-shelf", "Reunião às 15h — sala 2", "swift test --parallel", "Olá! Já está tudo pronto."] {
+        for text in ["git commit -m \"feat: menu bar\"", "https://github.com/Goncalo17Cardoso/attic-shelf", "Meeting at 3 pm — room 2", "swift test --parallel", "Hi! Everything is ready."] {
             board.clearContents()
             board.setString(text, forType: .string)
             try? await Task.sleep(for: .milliseconds(700))
@@ -69,10 +69,10 @@ enum PreviewRenderer {
 
         let samples: [(app: String, title: String)] = [
             ("/System/Applications/Utilities/Terminal.app", "attic-shelf — zsh"),
-            ("/System/Applications/Notes.app", "Ideias para o fim de semana"),
+            ("/System/Applications/Notes.app", "Weekend ideas"),
             ("/Applications/Safari.app", "Attic Shelf · GitHub"),
-            ("/System/Applications/Music.app", "Música"),
-            ("/System/Library/CoreServices/Finder.app", "Transferências"),
+            ("/System/Applications/Music.app", "Music"),
+            ("/System/Library/CoreServices/Finder.app", "Downloads"),
         ]
         var icons: [String: NSImage] = [:]
         let entries = samples.enumerated().map { index, sample in

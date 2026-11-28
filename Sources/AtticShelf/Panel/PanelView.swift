@@ -65,7 +65,7 @@ struct PanelView: View {
         HStack {
             Button { navigation.go(.settings) } label: { Image(systemName: "gearshape") }
             Spacer()
-            Button("Sair") { NSApp.terminate(nil) }
+            Button("Quit") { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)
