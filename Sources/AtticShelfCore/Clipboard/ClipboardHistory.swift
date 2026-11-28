@@ -7,6 +7,9 @@ public struct ClipboardHistory: Sendable {
         "org.nspasteboard.TransientType",
     ]
 
+    /// Bigger text (e.g. a pasted log file) is not kept.
+    public static let maxTextBytes = 1024 * 1024
+
     public private(set) var items: [ClipboardItem]
     public let limit: Int
 
@@ -47,6 +50,10 @@ public struct ClipboardHistory: Sendable {
         return items.filter {
             $0.text?.range(of: trimmed, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
+    }
+
+    public static func accepts(text: String) -> Bool {
+        text.utf8.count <= maxTextBytes && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     public static func shouldIgnore(types: [String]) -> Bool {

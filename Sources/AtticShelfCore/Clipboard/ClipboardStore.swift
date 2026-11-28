@@ -4,7 +4,7 @@ import Observation
 /// Watches the general pasteboard, keeps the history on disk and copies items back.
 @MainActor @Observable
 public final class ClipboardStore {
-    public static let maxImageBytesOnDisk = 5 * 1024 * 1024
+    public nonisolated static let maxImageBytesOnDisk = 5 * 1024 * 1024
     static let pollInterval: TimeInterval = 0.5
 
     public private(set) var history: ClipboardHistory
@@ -15,6 +15,7 @@ public final class ClipboardStore {
     @ObservationIgnored private var timer: Timer?
     /// Images larger than `maxImageBytesOnDisk`, kept only for this session.
     @ObservationIgnored private var memoryImages: [UUID: Data] = [:]
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     public init(folder: URL = ClipboardStore.defaultFolder, pasteboard: NSPasteboard = .general) {
         self.folder = folder
@@ -99,19 +100,26 @@ public final class ClipboardStore {
         let types = pasteboard.types?.map(\.rawValue) ?? []
         guard !ClipboardHistory.shouldIgnore(types: types) else { return }
 
-        if let text = pasteboard.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            add(.text(text))
-        } else if let png = Self.pngData(from: pasteboard) {
-            let id = UUID()
-            var file: String?
-            if png.count <= Self.maxImageBytesOnDisk {
-                file = "\(id.uuidString).png"
-                try? FileManager.default.createDirectory(at: imagesFolder, withIntermediateDirectories: true)
-                try? png.write(to: imagesFolder.appending(path: file!))
-            } else {
-                memoryImages[id] = png
+        if let text = pasteboard.string(forType: .string) {
+            if ClipboardHistory.accepts(text: text) { add(.text(text)) }
+        } else if let raw = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff) {
+            // Conversion, hashing and the file write happen off the main thread.
+            let imagesFolder = self.imagesFolder
+            Task.detached(priority: .utility) {
+                guard let png = Self.pngData(from: raw) else { return }
+                let id = UUID()
+                var file: String?
+                if png.count <= Self.maxImageBytesOnDisk {
+                    let name = "\(id.uuidString).png"
+                    try? FileManager.default.createDirectory(at: imagesFolder, withIntermediateDirectories: true)
+                    if (try? png.write(to: imagesFolder.appending(path: name))) != nil { file = name }
+                }
+                let item = ClipboardItem(id: id, kind: .image, text: nil, imageFile: file, contentHash: ClipboardItem.hash(png))
+                await MainActor.run { [weak self] in
+                    if file == nil { self?.memoryImages[id] = png }
+                    self?.add(item)
+                }
             }
-            add(ClipboardItem(id: id, kind: .image, text: nil, imageFile: file, contentHash: ClipboardItem.hash(png)))
         }
     }
 
@@ -138,22 +146,31 @@ public final class ClipboardStore {
         }
     }
 
-    static func pngData(from pasteboard: NSPasteboard) -> Data? {
-        if let png = pasteboard.data(forType: .png) { return png }
-        guard let tiff = pasteboard.data(forType: .tiff), let rep = NSBitmapImageRep(data: tiff) else { return nil }
+    nonisolated static func pngData(from data: Data) -> Data? {
+        let pngSignature = Data([0x89, 0x50, 0x4E, 0x47])
+        if data.starts(with: pngSignature) { return data }
+        guard let rep = NSBitmapImageRep(data: data) else { return nil }
         return rep.representation(using: .png, properties: [:])
     }
 
     // MARK: Persistence
 
+    /// Saves shortly after the last change, encoding and writing off the main thread.
     private func save() {
+        saveTask?.cancel()
         // Items whose image lives only in memory are not written to disk.
         let persistable = history.items.filter { $0.kind == .text || $0.imageFile != nil }
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try JSONEncoder().encode(persistable).write(to: historyFile, options: .atomic)
-        } catch {
-            NSLog("Attic Shelf: could not save clipboard history: \(error)")
+        let folder = self.folder
+        let file = historyFile
+        saveTask = Task.detached(priority: .utility) {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try JSONEncoder().encode(persistable).write(to: file, options: .atomic)
+            } catch {
+                NSLog("Attic Shelf: could not save clipboard history: \(error)")
+            }
         }
     }
 

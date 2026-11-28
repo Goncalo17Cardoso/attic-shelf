@@ -17,7 +17,7 @@ public final class SystemStatsStore {
     private var reasons: Set<Reason> = []
     private var loop: Task<Void, Never>?
     private var lastTicks: CPUTicks?
-    private var lastNet: (counters: NetCounters, at: Date)?
+    private var lastNet: (counters: [UInt32: NetCounters], at: Date)?
 
     public init() {}
 

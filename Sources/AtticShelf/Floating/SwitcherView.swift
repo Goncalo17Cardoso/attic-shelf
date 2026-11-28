@@ -70,9 +70,13 @@ struct SwitcherView: View {
                 .padding(.vertical, 6)
                 .background {
                     if index == controller.model.selected {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Theme.selection)
-                            .matchedGeometryEffect(id: "selection", in: selection)
+                        if Motion.reduceMotion {
+                            RoundedRectangle(cornerRadius: 8).fill(Theme.selection)
+                        } else {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Theme.selection)
+                                .matchedGeometryEffect(id: "selection", in: selection)
+                        }
                     }
                 }
             }

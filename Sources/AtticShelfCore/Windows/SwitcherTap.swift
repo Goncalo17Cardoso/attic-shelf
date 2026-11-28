@@ -18,7 +18,11 @@ public final class SwitcherTap {
     static let tabKey: Int64 = 48
     static let escapeKey: Int64 = 53
 
-    public init() {}
+    private let currentFlags: () -> CGEventFlags
+
+    public init(currentFlags: @escaping () -> CGEventFlags = { CGEventSource.flagsState(.combinedSessionState) }) {
+        self.currentFlags = currentFlags
+    }
 
     public var isInstalled: Bool { tap != nil }
 
@@ -54,38 +58,51 @@ public final class SwitcherTap {
     public func end() { isShowing = false }
 
     /// Returns true when the event must not reach other apps.
-    private func shouldSwallow(type: CGEventType, key: Int64, flags: CGEventFlags) -> Bool {
+    /// Callbacks run after the tap returns, so slow work (listing windows over AX)
+    /// never holds up keyboard input for the whole system.
+    func shouldSwallow(type: CGEventType, key: Int64, flags: CGEventFlags) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            // ⌥ may have been released while the tap was off.
+            if isShowing, !currentFlags().contains(.maskAlternate) {
+                isShowing = false
+                onCommit?()
+            }
             return false
         case .keyDown:
             let optionOnly = flags.contains(.maskAlternate) && !flags.contains(.maskCommand) && !flags.contains(.maskControl)
             if key == Self.tabKey, optionOnly {
                 if !isShowing {
                     isShowing = true
-                    onShow?()
+                    later { $0.onShow?() }
                 } else if flags.contains(.maskShift) {
-                    onPrevious?()
+                    later { $0.onPrevious?() }
                 } else {
-                    onNext?()
+                    later { $0.onNext?() }
                 }
                 return true
             }
             if isShowing, key == Self.escapeKey {
                 isShowing = false
-                onCancel?()
+                later { $0.onCancel?() }
                 return true
             }
             return false
         case .flagsChanged:
             if isShowing, !flags.contains(.maskAlternate) {
                 isShowing = false
-                onCommit?()
+                later { $0.onCommit?() }
             }
             return false
         default:
             return false
+        }
+    }
+
+    private func later(_ work: @escaping @MainActor (SwitcherTap) -> Void) {
+        Task { @MainActor [weak self] in
+            if let self { work(self) }
         }
     }
 }

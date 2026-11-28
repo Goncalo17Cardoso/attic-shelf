@@ -10,7 +10,7 @@ struct PanelView: View {
             VStack(spacing: Theme.spacing) {
                 switch navigation.route {
                 case .home:
-                    home.transition(.move(edge: .leading).combined(with: .opacity))
+                    home.transition(.pageBack)
                 case .clipboard:
                     ClipboardListView(store: services.clipboard).transition(.pageForward)
                 case .settings:
@@ -42,7 +42,7 @@ struct PanelView: View {
             ForEach(Array(visibleModules.enumerated()), id: \.element) { index, module in
                 card(for: module)
                     .appearEffect(delay: Double(index) * 0.03)
-                    .transition(.scale(scale: 0.96).combined(with: .opacity))
+                    .transition(.card)
             }
             footer
         }

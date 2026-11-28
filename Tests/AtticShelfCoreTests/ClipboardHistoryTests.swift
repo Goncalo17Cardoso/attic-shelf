@@ -65,3 +65,11 @@ import Testing
         #expect(!ClipboardHistory.shouldIgnore(types: ["public.utf8-plain-text"]))
     }
 }
+
+@Suite struct ClipboardLimitsTests {
+    @Test func hugeTextIsNotStored() {
+        #expect(ClipboardHistory.accepts(text: "ok"))
+        #expect(!ClipboardHistory.accepts(text: String(repeating: "a", count: ClipboardHistory.maxTextBytes + 1)))
+        #expect(!ClipboardHistory.accepts(text: "   \n"))
+    }
+}

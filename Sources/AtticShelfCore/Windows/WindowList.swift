@@ -27,6 +27,8 @@ public enum WindowList {
         for pid in order {
             guard let app = byPID[pid] else { continue }
             let element = AXUIElementCreateApplication(pid)
+            // A hung app must not stall the switcher for seconds.
+            AXUIElementSetMessagingTimeout(element, 0.25)
             var value: CFTypeRef?
             guard AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &value) == .success,
                   let windows = value as? [AXUIElement] else { continue }

@@ -1,9 +1,18 @@
+import AppKit
 import SwiftUI
 
-/// Animation presets. Everything is short and soft; Reduce Motion turns movement off.
+/// Animation presets. Everything is short and soft.
+/// With Reduce Motion on, movement becomes a short cross-fade.
 enum Motion {
-    static let spring = Animation.spring(response: 0.35, dampingFraction: 0.85)
-    static let quick = Animation.spring(response: 0.25, dampingFraction: 0.9)
+    static var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    static var spring: Animation {
+        reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.35, dampingFraction: 0.85)
+    }
+
+    static var quick: Animation {
+        reduceMotion ? .easeOut(duration: 0.08) : .spring(response: 0.25, dampingFraction: 0.9)
+    }
 }
 
 /// Fades and slightly scales content in when it first appears.
@@ -30,7 +39,16 @@ extension View {
 extension AnyTransition {
     /// A subpage slides in from the right and fades.
     static var pageForward: AnyTransition {
-        .move(edge: .trailing).combined(with: .opacity)
+        Motion.reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity)
+    }
+
+    static var pageBack: AnyTransition {
+        Motion.reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity)
+    }
+
+    /// Cards appearing or hiding.
+    static var card: AnyTransition {
+        Motion.reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity)
     }
 }
 

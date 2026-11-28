@@ -19,17 +19,30 @@ public enum NetworkSampler {
         return (down, up)
     }
 
-    /// 64-bit byte counters summed over every interface that is up, except loopback.
+    /// Rates from per-interface counters: only interfaces present in both samples count,
+    /// so an interface coming up (with its lifetime totals) or going down never distorts the rate.
+    public static func rates(previous: [UInt32: NetCounters], current: [UInt32: NetCounters], interval: Double) -> (down: Double, up: Double) {
+        var down = 0.0
+        var up = 0.0
+        for (index, now) in current {
+            guard let before = previous[index] else { continue }
+            let rate = rates(previous: before, current: now, interval: interval)
+            down += rate.down
+            up += rate.up
+        }
+        return (down, up)
+    }
+
+    /// 64-bit byte counters per interface index, for every interface that is up, except loopback.
     /// Uses `NET_RT_IFLIST2` because `getifaddrs` only has 32-bit counters, which wrap at 4 GB.
-    public static func readCounters() -> NetCounters? {
+    public static func readCounters() -> [UInt32: NetCounters]? {
         var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
         var length = 0
         guard sysctl(&mib, UInt32(mib.count), nil, &length, nil, 0) == 0, length > 0 else { return nil }
         var buffer = [UInt8](repeating: 0, count: length)
         guard sysctl(&mib, UInt32(mib.count), &buffer, &length, nil, 0) == 0 else { return nil }
 
-        var received: UInt64 = 0
-        var sent: UInt64 = 0
+        var counters: [UInt32: NetCounters] = [:]
         buffer.withUnsafeBytes { raw in
             var offset = 0
             while offset + MemoryLayout<if_msghdr>.size <= length {
@@ -39,14 +52,16 @@ public enum NetworkSampler {
                     let isUp = message.ifm_flags & IFF_UP != 0
                     let isLoopback = message.ifm_flags & IFF_LOOPBACK != 0
                     if isUp && !isLoopback {
-                        received &+= message.ifm_data.ifi_ibytes
-                        sent &+= message.ifm_data.ifi_obytes
+                        counters[UInt32(message.ifm_index)] = NetCounters(
+                            received: message.ifm_data.ifi_ibytes,
+                            sent: message.ifm_data.ifi_obytes
+                        )
                     }
                 }
                 guard header.ifm_msglen > 0 else { break }
                 offset += Int(header.ifm_msglen)
             }
         }
-        return NetCounters(received: received, sent: sent)
+        return counters
     }
 }

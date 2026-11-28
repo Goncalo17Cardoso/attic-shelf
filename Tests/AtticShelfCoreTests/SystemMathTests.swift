@@ -47,3 +47,25 @@ import Testing
         #expect(rates.down == 0 && rates.up == 0)
     }
 }
+
+@Suite struct PerInterfaceRatesTests {
+    @Test func interfaceComingBackUpDoesNotSpike() {
+        let previous: [UInt32: NetCounters] = [1: NetCounters(received: 1_000, sent: 1_000)]
+        let current: [UInt32: NetCounters] = [
+            1: NetCounters(received: 3_000, sent: 1_000),
+            7: NetCounters(received: 5_000_000_000, sent: 5_000_000_000),
+        ]
+        let rates = NetworkSampler.rates(previous: previous, current: current, interval: 2)
+        #expect(rates.down == 1_000)
+        #expect(rates.up == 0)
+    }
+
+    @Test func interfaceGoingDownKeepsOthers() {
+        let previous: [UInt32: NetCounters] = [
+            1: NetCounters(received: 1_000, sent: 0),
+            7: NetCounters(received: 9_000, sent: 0),
+        ]
+        let current: [UInt32: NetCounters] = [1: NetCounters(received: 2_000, sent: 0)]
+        #expect(NetworkSampler.rates(previous: previous, current: current, interval: 1).down == 1_000)
+    }
+}

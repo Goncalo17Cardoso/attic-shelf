@@ -53,6 +53,7 @@ public enum WindowMover {
         if app?.processIdentifier == ownPID { app = lastExternalApp }
         guard let pid = app?.processIdentifier else { return nil }
         let element = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(element, 0.5)
         var value: CFTypeRef?
         if AXUIElementCopyAttributeValue(element, kAXFocusedWindowAttribute as CFString, &value) == .success,
            let value, CFGetTypeID(value) == AXUIElementGetTypeID() {

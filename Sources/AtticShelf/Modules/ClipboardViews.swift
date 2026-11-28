@@ -15,7 +15,7 @@ struct ClipboardCard: View {
                 VStack(spacing: 2) {
                     ForEach(latest) { item in
                         ClipboardRow(item: item, store: store) { store.copy(item) }
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(Motion.reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                     }
                 }
                 .animation(Motion.spring, value: latest.map(\.id))
