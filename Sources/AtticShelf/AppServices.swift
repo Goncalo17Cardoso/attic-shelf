@@ -7,8 +7,10 @@ final class AppServices {
     let navigation = PanelNavigation()
     let claude = ClaudeUsageStore()
     let system = SystemStatsStore()
+    let battery = BatteryMonitor()
 
     init() {
         claude.start()
+        battery.start()
     }
 }

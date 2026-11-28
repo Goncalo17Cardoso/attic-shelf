@@ -33,6 +33,9 @@ struct PanelView: View {
         VStack(spacing: Theme.spacing) {
             ClaudeCard(store: services.claude)
             SystemCard(store: services.system)
+            if let battery = services.battery.state {
+                BatteryCard(state: battery)
+            }
             footer
         }
     }
