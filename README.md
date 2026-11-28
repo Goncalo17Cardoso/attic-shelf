@@ -88,10 +88,7 @@ Tests/
   AtticShelfCoreTests/
 Resources/Info.plist
 scripts/bundle.sh   Monta e assina o .app
-docs/superpowers/   Design e plano de implementação
 ```
-
-O design original está em [`docs/superpowers/specs/2026-11-28-attic-shelf-design.md`](docs/superpowers/specs/2026-11-28-attic-shelf-design.md).
 
 ## Inspiração
 
