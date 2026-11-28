@@ -48,6 +48,18 @@ Tudo vive num painel que abre ao clicar no ícone da barra de menus. Nas defini�
 - Xcode 26 / Swift 6.2 ou mais recente, para compilar
 - Para o módulo Claude: sessão iniciada no [Claude Code](https://claude.com/claude-code) neste Mac
 
+## Instalar
+
+1. Descarrega o `Attic-Shelf-<versão>.zip` da página de [Releases](https://github.com/Goncalo17Cardoso/attic-shelf/releases/latest).
+2. Descomprime e arrasta a **Attic Shelf** para `/Applications`.
+3. A app não está notarizada pela Apple, por isso o macOS bloqueia a primeira abertura. Abre-a uma vez com clique direito ▸ **Abrir**, ou corre:
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Attic Shelf.app"
+   ```
+
+Funciona em Macs com Apple Silicon e Intel.
+
 ## Compilar e abrir
 
 ```bash
@@ -57,7 +69,7 @@ cd attic-shelf
 open "build/Attic Shelf.app"
 ```
 
-O script compila em modo release, monta `build/Attic Shelf.app` e assina-a localmente (assinatura ad-hoc). Para ter a app sempre à mão, copia-a para `/Applications`.
+O script compila em modo release (binário universal), monta `build/Attic Shelf.app` e assina-a localmente (assinatura ad-hoc). Com `./scripts/bundle.sh --zip` também cria o `.zip` para uma release. Para ter a app sempre à mão, copia-a para `/Applications`.
 
 Correr os testes:
 
