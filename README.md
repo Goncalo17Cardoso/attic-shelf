@@ -134,3 +134,7 @@ Resources/          Info.plist e ícone da app (AppIcon.icns)
 assets/             Logo (SVG e PNG) e imagens do README
 scripts/bundle.sh   Monta e assina o .app
 ```
+
+## Licença
+
+Distribuída sob a licença MIT. Consulta o ficheiro [`LICENSE`](LICENSE).
