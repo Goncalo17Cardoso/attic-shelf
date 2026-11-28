@@ -19,9 +19,14 @@ public struct SwitcherModel: Sendable {
     public var entries: [SwitcherEntry]
     public private(set) var selected: Int
 
-    public init(entries: [SwitcherEntry]) {
+    /// `reversed` (⌥⇧Tab) starts on the last entry instead of the second.
+    public init(entries: [SwitcherEntry], reversed: Bool = false) {
         self.entries = entries
-        self.selected = entries.count >= 2 ? 1 : 0
+        if entries.count < 2 {
+            self.selected = 0
+        } else {
+            self.selected = reversed ? entries.count - 1 : 1
+        }
     }
 
     public var selectedEntry: SwitcherEntry? {

@@ -8,8 +8,15 @@ final class CleaningController {
     let cleaner = KeyboardCleaner()
     private var windows: [NSWindow] = []
 
+    private var sleepObserver: NSObjectProtocol?
+
     init() {
         cleaner.onStop = { [weak self] in self?.hideOverlay() }
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.cleaner.systemWillSleep() }
+        }
     }
 
     func start() {
@@ -48,7 +55,7 @@ final class CleaningController {
             context.duration = 0.2
             closing.forEach { $0.animator().alphaValue = 0 }
         } completionHandler: {
-            closing.forEach { $0.orderOut(nil) }
+            MainActor.assumeIsolated { closing.forEach { $0.orderOut(nil) } }
         }
     }
 }

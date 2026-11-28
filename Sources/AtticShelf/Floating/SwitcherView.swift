@@ -11,7 +11,7 @@ final class SwitcherController {
     @ObservationIgnored let tap = SwitcherTap()
 
     func install() {
-        tap.onShow = { [weak self] in self?.show() }
+        tap.onShow = { [weak self] reversed in self?.show(reversed: reversed) }
         tap.onNext = { [weak self] in withAnimation(Motion.quick) { self?.model.next() } }
         tap.onPrevious = { [weak self] in withAnimation(Motion.quick) { self?.model.previous() } }
         tap.onCommit = { [weak self] in self?.commit() }
@@ -28,10 +28,10 @@ final class SwitcherController {
         while model.selected != selected { model.next() }
     }
 
-    private func show() {
+    private func show(reversed: Bool) {
         let list = WindowList.current()
         windows = Dictionary(list.map { ($0.entry.id, $0.window) }, uniquingKeysWith: { first, _ in first })
-        model = SwitcherModel(entries: list.map(\.entry))
+        model = SwitcherModel(entries: list.map(\.entry), reversed: reversed)
         guard !model.entries.isEmpty else { tap.end(); return }
 
         let panel = FloatingPanel(closesOnResignKey: false) { SwitcherView(controller: self) }

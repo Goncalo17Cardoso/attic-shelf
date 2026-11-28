@@ -151,6 +151,7 @@ struct SettingsView: View {
         case .loading: "A verificar…"
         case .noCredentials: "Sem sessão"
         case .sessionExpired: "Sessão expirada"
+        case .accessDenied: "Acesso recusado"
         case .unavailable: "Sem ligação"
         }
     }

@@ -13,6 +13,13 @@ struct ClaudeCard: View {
                 Text("Inicia sessão no Claude Code para ver o uso").foregroundStyle(.secondary)
             case .sessionExpired:
                 Text("Sessão expirada — abre o Claude Code").foregroundStyle(.secondary)
+            case .accessDenied:
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Acesso ao Keychain recusado.").foregroundStyle(.secondary)
+                    Button("Tentar de novo") { Task { await store.retry() } }
+                        .buttonStyle(.plain)
+                        .font(.callout.weight(.semibold))
+                }
             case .unavailable:
                 Text("Sem ligação. A tentar de novo em breve.").foregroundStyle(.secondary)
             case .loaded(let usage):

@@ -24,13 +24,16 @@ public final class KeyboardCleaner {
     @ObservationIgnored private let duration: TimeInterval
     @ObservationIgnored private let tap: any KeyboardTapping
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
+    @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private(set) var countdown: Task<Void, Never>?
 
     public init(
         duration: TimeInterval = KeyboardCleaner.defaultDuration,
         tap: any KeyboardTapping = SystemKeyboardTap(),
-        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        now: @escaping () -> Date = Date.init
     ) {
+        self.now = now
         self.duration = duration
         self.tap = tap
         self.sleep = sleep
@@ -42,11 +45,13 @@ public final class KeyboardCleaner {
         guard installed else { return }
         isActive = true
         secondsLeft = Int(duration)
+        // A fixed deadline, so a slow main thread can't stretch the block.
+        let deadline = now().addingTimeInterval(duration)
         countdown = Task { [weak self, sleep] in
             while let self, self.isActive, self.secondsLeft > 0 {
                 do { try await sleep(.seconds(1)) } catch { return }
                 guard self.isActive else { return }
-                self.secondsLeft -= 1
+                self.secondsLeft = max(0, Int(deadline.timeIntervalSince(self.now()).rounded(.up)))
             }
             self?.stop()
         }
@@ -59,6 +64,11 @@ public final class KeyboardCleaner {
         countdown?.cancel()
         tap.remove()
         onStop?()
+    }
+
+    /// The Mac is going to sleep: never leave the keyboard blocked across it.
+    public func systemWillSleep() {
+        stop()
     }
 
     private func tapWasDisabled() {

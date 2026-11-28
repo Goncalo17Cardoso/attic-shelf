@@ -5,6 +5,7 @@ public enum ResetText {
     public static func make(resetsAt: Date?, now: Date, calendar: Calendar = .current) -> String? {
         guard let resetsAt else { return nil }
         let seconds = resetsAt.timeIntervalSince(now)
+        if seconds < -60 { return nil }
         if seconds < 60 { return "a reiniciar" }
         if seconds > 24 * 3600 {
             let formatter = DateFormatter()

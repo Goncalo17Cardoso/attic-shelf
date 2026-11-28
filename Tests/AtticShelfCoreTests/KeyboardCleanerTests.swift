@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AtticShelfCore
 
@@ -22,8 +23,10 @@ import Testing
     let forever: @Sendable (Duration) async throws -> Void = { _ in try await Task.sleep(for: .seconds(3600)) }
 
     @Test func endsAfterDuration() async {
+        final class Clock: @unchecked Sendable { var now = Date(timeIntervalSince1970: 0) }
+        let clock = Clock()
         let tap = FakeTap()
-        let cleaner = KeyboardCleaner(duration: 60, tap: tap, sleep: instant)
+        let cleaner = KeyboardCleaner(duration: 60, tap: tap, sleep: { _ in clock.now += 1 }, now: { clock.now })
         cleaner.start()
         #expect(cleaner.isActive)
         #expect(tap.installs == 1)

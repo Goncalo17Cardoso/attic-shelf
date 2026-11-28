@@ -6,7 +6,7 @@ import Testing
     @Test func showRunsAfterTheCallbackReturns() async {
         let tap = SwitcherTap()
         var shown = false
-        tap.onShow = { shown = true }
+        tap.onShow = { _ in shown = true }
         let swallowed = tap.shouldSwallow(type: .keyDown, key: SwitcherTap.tabKey, flags: .maskAlternate)
         #expect(swallowed)
         #expect(!shown)

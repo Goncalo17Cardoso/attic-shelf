@@ -6,6 +6,8 @@ public enum ClaudeUsageState: Equatable, Sendable {
     case loaded(ClaudeUsage)
     case noCredentials
     case sessionExpired
+    /// The user denied keychain access; automatic refresh waits for `retry()`.
+    case accessDenied
     /// The request failed and there is no earlier data to show.
     case unavailable
 }
@@ -18,6 +20,10 @@ public final class ClaudeUsageStore {
     public private(set) var state: ClaudeUsageState = .loading
     public private(set) var lastUpdated: Date?
     public private(set) var isStale = false
+    /// The last usage that loaded, kept across later errors.
+    public private(set) var lastUsage: ClaudeUsage?
+    /// True after a keychain denial, so macOS doesn't prompt every few minutes.
+    public private(set) var pausedUntilRetry = false
 
     private let credentials: @Sendable () throws -> ClaudeCredentials
     private let fetcher: any UsageFetching
@@ -46,7 +52,14 @@ public final class ClaudeUsageStore {
         }
     }
 
+    /// Tries again after a keychain denial (asks macOS once more).
+    public func retry() async {
+        pausedUntilRetry = false
+        await refresh(force: true)
+    }
+
     public func refresh(force: Bool) async {
+        guard !pausedUntilRetry else { return }
         let current = now()
         if !force, let lastAttempt, current.timeIntervalSince(lastAttempt) < Self.minimumInterval { return }
         lastAttempt = current
@@ -56,6 +69,10 @@ public final class ClaudeUsageStore {
             // Off the main thread: the keychain may show a permission prompt and block.
             let read = credentials
             session = try await Task.detached { try read() }.value
+        } catch ClaudeCredentialsError.accessDenied {
+            state = .accessDenied
+            pausedUntilRetry = true
+            return
         } catch {
             state = .noCredentials
             return
@@ -67,6 +84,7 @@ public final class ClaudeUsageStore {
         do {
             let usage = try await fetcher.fetch(token: session.accessToken)
             state = .loaded(usage)
+            lastUsage = usage
             lastUpdated = now()
             isStale = false
         } catch ClaudeUsageError.unauthorized {

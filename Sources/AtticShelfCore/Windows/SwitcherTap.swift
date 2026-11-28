@@ -5,7 +5,8 @@ import CoreGraphics
 /// Swallows Tab while ⌥ is held, and Escape while the switcher is showing.
 @MainActor
 public final class SwitcherTap {
-    public var onShow: (() -> Void)?
+    /// Called with `true` when the switcher opens with ⌥⇧Tab.
+    public var onShow: ((Bool) -> Void)?
     public var onNext: (() -> Void)?
     public var onPrevious: (() -> Void)?
     public var onCommit: (() -> Void)?
@@ -75,7 +76,8 @@ public final class SwitcherTap {
             if key == Self.tabKey, optionOnly {
                 if !isShowing {
                     isShowing = true
-                    later { $0.onShow?() }
+                    let reversed = flags.contains(.maskShift)
+                    later { $0.onShow?(reversed) }
                 } else if flags.contains(.maskShift) {
                     later { $0.onPrevious?() }
                 } else {

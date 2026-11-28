@@ -85,9 +85,9 @@ Como a app usa uma assinatura ad-hoc, o macOS pode voltar a pedir estas permiss�
 | `⌃⌥↩` | Maximizar |
 | `⌃⌥C` | Centrar |
 | `⌃⌥V` | Histórico do clipboard junto ao rato (`↑` `↓` para escolher, `↩` para colar, `⎋` para fechar) |
-| `⌥Tab` | Alternar janelas (`⇧` recua, largar `⌥` escolhe, `⎋` cancela) |
+| `⌥Tab` | Alternar janelas (`⌥⇧Tab` abre já na última, `⇧` recua, largar `⌥` escolhe, `⎋` cancela) |
 
-Todos os atalhos, exceto `⌥Tab`, podem ser mudados nas definições.
+Todos os atalhos, exceto `⌥Tab`, podem ser mudados nas definições. Com o alternador ativo, `⌥Tab` fica sempre reservado para a Attic Shelf, mesmo quando não há janelas para mostrar.
 
 ## Como funciona o uso do Claude
 

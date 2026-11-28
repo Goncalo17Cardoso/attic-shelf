@@ -21,7 +21,9 @@ public final class ClipboardStore {
         self.folder = folder
         self.pasteboard = pasteboard
         self.lastChangeCount = pasteboard.changeCount
-        self.history = ClipboardHistory(items: Self.load(from: folder))
+        let items = Self.load(from: folder)
+        self.history = ClipboardHistory(items: items)
+        Self.removeOrphanImages(in: folder, keeping: items)
     }
 
     public static var defaultFolder: URL {
@@ -112,7 +114,11 @@ public final class ClipboardStore {
                 if png.count <= Self.maxImageBytesOnDisk {
                     let name = "\(id.uuidString).png"
                     try? FileManager.default.createDirectory(at: imagesFolder, withIntermediateDirectories: true)
-                    if (try? png.write(to: imagesFolder.appending(path: name))) != nil { file = name }
+                    let url = imagesFolder.appending(path: name)
+                    if (try? png.write(to: url)) != nil {
+                        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                        file = name
+                    }
                 }
                 let item = ClipboardItem(id: id, kind: .image, text: nil, imageFile: file, contentHash: ClipboardItem.hash(png))
                 await MainActor.run { [weak self] in
@@ -123,7 +129,7 @@ public final class ClipboardStore {
         }
     }
 
-    private func add(_ item: ClipboardItem) {
+    func add(_ item: ClipboardItem) {
         let previous = history.items
         history.add(item)
         let kept = Set(history.items.map(\.id))
@@ -168,15 +174,31 @@ public final class ClipboardStore {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 try JSONEncoder().encode(persistable).write(to: file, options: .atomic)
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
             } catch {
                 NSLog("Attic Shelf: could not save clipboard history: \(error)")
             }
         }
     }
 
+    /// Loads the history. An unreadable file is kept aside instead of being overwritten.
     private static func load(from folder: URL) -> [ClipboardItem] {
         let file = folder.appending(path: "clipboard.json")
         guard let data = try? Data(contentsOf: file) else { return [] }
-        return (try? JSONDecoder().decode([ClipboardItem].self, from: data)) ?? []
+        if let items = try? JSONDecoder().decode([ClipboardItem].self, from: data) { return items }
+        let stamp = Int(Date().timeIntervalSince1970)
+        try? FileManager.default.moveItem(at: file, to: folder.appending(path: "clipboard.corrupt-\(stamp).json"))
+        NSLog("Attic Shelf: clipboard history was unreadable; kept a copy as clipboard.corrupt-\(stamp).json")
+        return []
+    }
+
+    /// Deletes image files that no history item points to (left by a crash).
+    private static func removeOrphanImages(in folder: URL, keeping items: [ClipboardItem]) {
+        let images = folder.appending(path: "images", directoryHint: .isDirectory)
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: images.path) else { return }
+        let referenced = Set(items.compactMap(\.imageFile))
+        for name in files where !referenced.contains(name) {
+            try? FileManager.default.removeItem(at: images.appending(path: name))
+        }
     }
 }
