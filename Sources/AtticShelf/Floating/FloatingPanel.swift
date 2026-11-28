@@ -6,8 +6,10 @@ import SwiftUI
 final class FloatingPanel: NSPanel {
     var onClose: (() -> Void)?
     private var isClosing = false
+    private let closesOnResignKey: Bool
 
-    init<Content: View>(@ViewBuilder content: () -> Content) {
+    init<Content: View>(closesOnResignKey: Bool = true, @ViewBuilder content: () -> Content) {
+        self.closesOnResignKey = closesOnResignKey
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 360, height: 420),
             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
@@ -21,7 +23,7 @@ final class FloatingPanel: NSPanel {
         hasShadow = true
         hidesOnDeactivate = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        let hosting = NSHostingView(rootView: content())
+        let hosting = NSHostingView(rootView: content().appearEffect())
         hosting.sizingOptions = [.preferredContentSize]
         contentView = hosting
     }
@@ -30,7 +32,7 @@ final class FloatingPanel: NSPanel {
 
     override func resignKey() {
         super.resignKey()
-        close()
+        if closesOnResignKey { close() }
     }
 
     override func close() {
@@ -42,7 +44,7 @@ final class FloatingPanel: NSPanel {
     }
 
     /// Shows the panel centred on the given point, kept inside that screen.
-    func show(near point: NSPoint) {
+    func show(near point: NSPoint, makeKey: Bool = true) {
         layoutIfNeeded()
         let screen = NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main
         var frame = self.frame
@@ -52,6 +54,6 @@ final class FloatingPanel: NSPanel {
             frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - frame.height)
         }
         setFrame(frame, display: true)
-        makeKeyAndOrderFront(nil)
+        if makeKey { makeKeyAndOrderFront(nil) } else { orderFrontRegardless() }
     }
 }

@@ -12,6 +12,7 @@ final class AppServices {
     let battery = BatteryMonitor()
     let clipboard = ClipboardStore()
     private var picker: FloatingPanel?
+    let switcher = SwitcherController()
 
     private init() {}
 
@@ -21,6 +22,7 @@ final class AppServices {
         battery.start()
         clipboard.start()
         WindowMover.trackActiveApp()
+        switcher.install()
         registerHotkeys(HotkeyAction.defaults)
     }
 

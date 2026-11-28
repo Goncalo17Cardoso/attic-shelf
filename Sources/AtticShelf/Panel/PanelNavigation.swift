@@ -6,5 +6,9 @@ enum PanelRoute: Hashable {
 
 @MainActor @Observable
 final class PanelNavigation {
-    var route: PanelRoute = .home
+    private(set) var route: PanelRoute = .home
+
+    func go(_ route: PanelRoute) {
+        withAnimation(Motion.spring) { self.route = route }
+    }
 }

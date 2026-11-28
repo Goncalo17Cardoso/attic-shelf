@@ -44,6 +44,7 @@ private struct UsageRow: View {
                 Text(window.map { Formatters.percent($0.utilization) } ?? "—")
                     .font(.callout.weight(.semibold))
                     .monospacedDigit()
+                    .numericValue(window?.utilization ?? 0)
             }
             Meter(fraction: (window?.utilization ?? 0) / 100)
             if let text = ResetText.make(resetsAt: window?.resetsAt, now: now) {

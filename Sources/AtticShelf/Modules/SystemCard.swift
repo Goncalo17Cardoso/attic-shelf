@@ -39,6 +39,7 @@ struct StatRow: View {
     let label: String
     let value: String
     var fraction: Double?
+    var animatedValue: Double?
 
     var body: some View {
         VStack(spacing: 4) {
@@ -46,6 +47,7 @@ struct StatRow: View {
                 Text(label).font(.callout)
                 Spacer()
                 Text(value).font(.callout).monospacedDigit().foregroundStyle(.secondary)
+                    .numericValue(animatedValue ?? fraction ?? 0)
             }
             if let fraction { Meter(fraction: fraction) }
         }

@@ -11,6 +11,7 @@ struct BatteryCard: View {
                     Text("\(state.percent)%")
                         .font(.title2.weight(.semibold))
                         .monospacedDigit()
+                        .numericValue(Double(state.percent))
                     Spacer()
                     Text(statusText).font(.callout).foregroundStyle(.secondary)
                 }

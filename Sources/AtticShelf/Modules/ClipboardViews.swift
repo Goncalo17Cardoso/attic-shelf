@@ -15,10 +15,12 @@ struct ClipboardCard: View {
                 VStack(spacing: 2) {
                     ForEach(latest) { item in
                         ClipboardRow(item: item, store: store) { store.copy(item) }
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
                 }
+                .animation(Motion.spring, value: latest.map(\.id))
             }
-            Button("Ver tudo") { navigation.route = .clipboard }
+            Button("Ver tudo") { navigation.go(.clipboard) }
                 .buttonStyle(.borderless)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -130,7 +132,7 @@ struct ClipboardPicker: View {
                         }
                     }
                 }
-                .onChange(of: selection) { proxy.scrollTo(selection) }
+                .onChange(of: selection) { withAnimation(Motion.quick) { proxy.scrollTo(selection) } }
             }
             if results.isEmpty {
                 Text("Sem resultados").foregroundStyle(.secondary)
@@ -141,8 +143,8 @@ struct ClipboardPicker: View {
         .glassSurface(cornerRadius: 20)
         .tint(.primary)
         .onAppear { focused = true }
-        .onKeyPress(.downArrow) { selection = min(selection + 1, max(0, results.count - 1)); return .handled }
-        .onKeyPress(.upArrow) { selection = max(selection - 1, 0); return .handled }
+        .onKeyPress(.downArrow) { withAnimation(Motion.quick) { selection = min(selection + 1, max(0, results.count - 1)) }; return .handled }
+        .onKeyPress(.upArrow) { withAnimation(Motion.quick) { selection = max(selection - 1, 0) }; return .handled }
         .onKeyPress(.escape) { close(); return .handled }
     }
 

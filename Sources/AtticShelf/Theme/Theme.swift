@@ -31,5 +31,6 @@ struct Meter: View {
             }
         }
         .frame(height: 4)
+        .animation(Motion.spring, value: fraction)
     }
 }

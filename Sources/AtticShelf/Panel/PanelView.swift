@@ -9,11 +9,12 @@ struct PanelView: View {
             VStack(spacing: Theme.spacing) {
                 switch navigation.route {
                 case .home:
-                    home
+                    home.transition(.move(edge: .leading).combined(with: .opacity))
                 case .clipboard:
-                    ClipboardListView(store: services.clipboard)
+                    ClipboardListView(store: services.clipboard).transition(.pageForward)
                 case .settings:
                     SubpageView(title: "Definições") { Text("Em breve").foregroundStyle(.secondary) }
+                        .transition(.pageForward)
                 }
             }
             .padding(Theme.spacing)
@@ -21,6 +22,7 @@ struct PanelView: View {
         .frame(width: Theme.panelWidth)
         .onAppear {
             services.system.setActive(true)
+            services.switcher.install()
             Task { await services.claude.refresh(force: false) }
         }
         .onDisappear {
@@ -31,20 +33,20 @@ struct PanelView: View {
 
     private var home: some View {
         VStack(spacing: Theme.spacing) {
-            ClaudeCard(store: services.claude)
-            SystemCard(store: services.system)
+            ClaudeCard(store: services.claude).appearEffect(delay: 0)
+            SystemCard(store: services.system).appearEffect(delay: 0.03)
             if let battery = services.battery.state {
-                BatteryCard(state: battery)
+                BatteryCard(state: battery).appearEffect(delay: 0.06)
             }
-            ClipboardCard(store: services.clipboard)
-            WindowsCard()
+            ClipboardCard(store: services.clipboard).appearEffect(delay: 0.09)
+            WindowsCard().appearEffect(delay: 0.12)
             footer
         }
     }
 
     private var footer: some View {
         HStack {
-            Button { navigation.route = .settings } label: { Image(systemName: "gearshape") }
+            Button { navigation.go(.settings) } label: { Image(systemName: "gearshape") }
             Spacer()
             Button("Sair") { NSApp.terminate(nil) }
         }
@@ -62,7 +64,7 @@ struct SubpageView<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spacing) {
-            Button { navigation.route = .home } label: {
+            Button { navigation.go(.home) } label: {
                 Label(title, systemImage: "chevron.left").font(.headline)
             }
             .buttonStyle(.borderless)
