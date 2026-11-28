@@ -20,8 +20,16 @@ struct PanelView: View {
             .padding(Theme.spacing)
         }
         .frame(width: Theme.panelWidth)
+        .background(WindowReader { services.panelWindow = $0 })
         .onAppear {
             services.system.setActive(true)
+            services.outsideClick.start(
+                panelFrames: { [weak services] in
+                    guard let window = services?.panelWindow, window.isVisible else { return [] }
+                    return [window.frame]
+                },
+                onOutside: { [weak services] in PanelWindow.close(services?.panelWindow) }
+            )
             services.switcher.install()
             Task { await services.claude.refresh(force: false) }
         }
