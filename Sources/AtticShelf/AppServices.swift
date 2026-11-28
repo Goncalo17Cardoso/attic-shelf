@@ -4,13 +4,47 @@ import SwiftUI
 /// Owns every long-lived store so the panel can come and go.
 @MainActor @Observable
 final class AppServices {
+    static let shared = AppServices()
+
     let navigation = PanelNavigation()
     let claude = ClaudeUsageStore()
     let system = SystemStatsStore()
     let battery = BatteryMonitor()
+    let clipboard = ClipboardStore()
+    private var picker: FloatingPanel?
 
-    init() {
+    private init() {}
+
+    /// Called once the app has finished launching.
+    func start() {
         claude.start()
         battery.start()
+        clipboard.start()
+        registerHotkeys(HotkeyAction.defaults)
+    }
+
+    func registerHotkeys(_ bindings: [HotkeyAction: Hotkey]) {
+        HotkeyCenter.shared.register(bindings) { [weak self] action in
+            self?.handle(action)
+        }
+    }
+
+    private func handle(_ action: HotkeyAction) {
+        switch action {
+        case .clipboard:
+            showClipboardPicker()
+        default:
+            break
+        }
+    }
+
+    func showClipboardPicker() {
+        picker?.close()
+        let panel = FloatingPanel { [clipboard] in
+            ClipboardPicker(store: clipboard) { [weak self] in self?.picker?.close() }
+        }
+        panel.onClose = { [weak self] in self?.picker = nil }
+        picker = panel
+        panel.show(near: NSEvent.mouseLocation)
     }
 }

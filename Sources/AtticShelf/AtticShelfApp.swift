@@ -1,8 +1,15 @@
 import SwiftUI
 
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        AppServices.shared.start()
+    }
+}
+
 @main
 struct AtticShelfApp: App {
-    @State private var services = AppServices()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    private let services = AppServices.shared
 
     var body: some Scene {
         MenuBarExtra("Attic Shelf", systemImage: "books.vertical") {

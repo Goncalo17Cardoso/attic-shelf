@@ -22,7 +22,7 @@ let valid = ClaudeCredentials(accessToken: "t", expiresAt: Date(timeIntervalSinc
     final class Clock { var now = Date(timeIntervalSince1970: 1_800_000_000) }
 
     func makeStore(
-        credentials: @escaping () throws -> ClaudeCredentials = { valid },
+        credentials: @escaping @Sendable () throws -> ClaudeCredentials = { valid },
         fetcher: FakeFetcher,
         clock: Clock = Clock()
     ) -> ClaudeUsageStore {

@@ -19,14 +19,14 @@ public final class ClaudeUsageStore {
     public private(set) var lastUpdated: Date?
     public private(set) var isStale = false
 
-    private let credentials: () throws -> ClaudeCredentials
+    private let credentials: @Sendable () throws -> ClaudeCredentials
     private let fetcher: any UsageFetching
     private let now: () -> Date
     private var lastAttempt: Date?
     private var loop: Task<Void, Never>?
 
     public init(
-        credentials: @escaping () throws -> ClaudeCredentials = ClaudeCredentials.readFromKeychain,
+        credentials: @escaping @Sendable () throws -> ClaudeCredentials = ClaudeCredentials.readFromKeychain,
         fetcher: any UsageFetching = ClaudeUsageClient(),
         now: @escaping () -> Date = Date.init
     ) {
@@ -53,7 +53,9 @@ public final class ClaudeUsageStore {
 
         let session: ClaudeCredentials
         do {
-            session = try credentials()
+            // Off the main thread: the keychain may show a permission prompt and block.
+            let read = credentials
+            session = try await Task.detached { try read() }.value
         } catch {
             state = .noCredentials
             return

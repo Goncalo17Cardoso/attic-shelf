@@ -11,7 +11,7 @@ struct PanelView: View {
                 case .home:
                     home
                 case .clipboard:
-                    SubpageView(title: "Clipboard") { Text("Em breve").foregroundStyle(.secondary) }
+                    ClipboardListView(store: services.clipboard)
                 case .settings:
                     SubpageView(title: "Definições") { Text("Em breve").foregroundStyle(.secondary) }
                 }
@@ -36,6 +36,7 @@ struct PanelView: View {
             if let battery = services.battery.state {
                 BatteryCard(state: battery)
             }
+            ClipboardCard(store: services.clipboard)
             footer
         }
     }
