@@ -1,74 +1,72 @@
 <p align="center">
-  <img src="assets/logo.png" width="160" alt="Logo da Attic Shelf">
+  <img src="assets/logo.png" width="160" alt="Attic Shelf logo">
 </p>
 
 <h1 align="center">Attic Shelf</h1>
 
 <p align="center">
-  Uma app de barra de menus para macOS, gratuita, que junta numa só prateleira as pequenas ferramentas que se usam todos os dias — e mostra quanto já gastaste do teu plano Claude.
+  A free macOS menu bar app that puts the small tools you use every day on one shelf — and shows how much of your Claude plan you've used.
 </p>
 
 <p align="center">
-  Visual Liquid Glass, minimalista, só a preto e branco. Feita em Swift e SwiftUI.
+  Liquid Glass, minimal, black and white only. Built with Swift and SwiftUI.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip"><b>Descarregar a Attic Shelf 0.1.0</b></a>
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip"><b>Download Attic Shelf 0.1.0</b></a>
   ·
-  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0">Notas da versão</a>
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0">Release notes</a>
   ·
-  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases">Todas as versões</a>
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases">All releases</a>
 </p>
 
-## Aspeto
+## Screenshots
 
 <p align="center">
-  <img src="assets/screenshots/panel.png" width="340" alt="Painel principal com os cartões Claude, Sistema, Bateria, Clipboard, Janelas e Teclado">
+  <img src="assets/screenshots/panel.png" width="340" alt="Main panel with the Claude, System, Battery, Clipboard, Windows and Keyboard cards">
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/switcher.png" width="420" alt="Alternador de janelas ⌥Tab">
-  <img src="assets/screenshots/clipboard.png" width="380" alt="Histórico do clipboard aberto com ⌃⌥V">
+  <img src="assets/screenshots/switcher.png" width="420" alt="⌥Tab window switcher">
+  <img src="assets/screenshots/clipboard.png" width="380" alt="Clipboard history opened with ⌃⌥V">
 </p>
 
-<p align="center"><sub>Painel principal · alternador <code>⌥Tab</code> · histórico do clipboard <code>⌃⌥V</code></sub></p>
+<p align="center"><sub>Main panel · <code>⌥Tab</code> window switcher · <code>⌃⌥V</code> clipboard history</sub></p>
 
-> As imagens são geradas a partir das vistas reais da app, com dados de exemplo no Claude, no clipboard e no alternador. O vidro aparece simplificado: o Liquid Glass verdadeiro só é desenhado no ecrã. Para as gerar de novo:
+> The images are rendered from the app's real views, with sample data for Claude, the clipboard and the switcher. The glass is simplified: real Liquid Glass is only drawn on screen. The app's interface is in Portuguese (Portugal). To render the images again:
 > `"build/Attic Shelf.app/Contents/MacOS/AtticShelf" --render-previews assets/screenshots`
 
-## O que faz
+## Features
 
-| Módulo | O que mostra / faz |
+| Module | What it shows / does |
 | --- | --- |
-| **Claude** | Percentagem usada da sessão de 5 horas e da semana, com o tempo até cada reset. |
-| **Sistema** | CPU, memória, disco livre e velocidade da rede. |
-| **Bateria** | Percentagem, estado (a carregar, carregada, na bateria), tempo restante, ciclos e saúde. |
-| **Clipboard** | Histórico dos últimos 50 itens (texto e imagens), com pesquisa e itens fixados. |
-| **Janelas** | Encaixar a janela ativa em metades, quartos, maximizar ou centrar. |
-| **Alternador** | `⌥Tab` mostra todas as janelas abertas, de todas as apps. |
-| **Limpar teclado** | Bloqueia o teclado durante até 60 segundos para o poderes limpar. |
+| **Claude** | Usage of the 5-hour session and the weekly limit, with the time until each reset. |
+| **System** | CPU, memory, free disk space and network speed. |
+| **Battery** | Charge, state (charging, charged, on battery), time remaining, cycle count and health. |
+| **Clipboard** | History of the last 50 items (text and images), with search and pinned items. |
+| **Windows** | Snap the active window to halves or quarters, maximize it or center it. |
+| **Switcher** | `⌥Tab` shows every open window, across all apps. |
+| **Keyboard cleaning** | Blocks the keyboard for up to 60 seconds so you can wipe it. |
 
-Tudo vive num painel que abre ao clicar no ícone da barra de menus. Nas definições podes esconder ou reordenar módulos, escolher o texto ao lado do ícone (sessão Claude, CPU ou bateria), mudar os atalhos e abrir a app no arranque.
+Everything lives in one panel that opens from the menu bar icon. In the settings you can hide or reorder modules, choose the text next to the icon (Claude session, CPU or battery), change shortcuts and launch the app at login.
 
-## Requisitos
+## Requirements
 
-- macOS 26 (Tahoe) ou mais recente
-- Xcode 26 / Swift 6.2 ou mais recente, para compilar
-- Para o módulo Claude: sessão iniciada no [Claude Code](https://claude.com/claude-code) neste Mac
+- macOS 26 (Tahoe) or later — Apple Silicon and Intel
+- Xcode 26 / Swift 6.2 or later, to build from source
+- For the Claude module: signed in to [Claude Code](https://claude.com/claude-code) on this Mac
 
-## Instalar
+## Install
 
-1. Descarrega o [`Attic-Shelf-0.1.0.zip`](https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip) (versão mais recente: [v0.1.0](https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0)).
-2. Descomprime e arrasta a **Attic Shelf** para `/Applications`.
-3. A app não está notarizada pela Apple, por isso o macOS bloqueia a primeira abertura. Abre-a uma vez com clique direito ▸ **Abrir**, ou corre:
+1. Download [`Attic-Shelf-0.1.0.zip`](https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip) (latest release: [v0.1.0](https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0)).
+2. Unzip it and drag **Attic Shelf** to `/Applications`.
+3. The app is not notarized by Apple, so macOS blocks the first launch. Open it once with right-click ▸ **Open**, or run:
 
    ```bash
    xattr -dr com.apple.quarantine "/Applications/Attic Shelf.app"
    ```
 
-Funciona em Macs com Apple Silicon e Intel.
-
-## Compilar e abrir
+## Build from source
 
 ```bash
 git clone https://github.com/Goncalo17Cardoso/attic-shelf.git
@@ -77,64 +75,64 @@ cd attic-shelf
 open "build/Attic Shelf.app"
 ```
 
-O script compila em modo release (binário universal), monta `build/Attic Shelf.app` e assina-a localmente (assinatura ad-hoc). Com `./scripts/bundle.sh --zip` também cria o `.zip` para uma release. Para ter a app sempre à mão, copia-a para `/Applications`.
+The script builds a universal release binary, assembles `build/Attic Shelf.app` and signs it locally (ad-hoc signature). `./scripts/bundle.sh --zip` also creates the `.zip` for a release.
 
-Correr os testes:
+Run the tests:
 
 ```bash
 swift test
 ```
 
-## Permissões
+## Permissions
 
-O macOS vai pedir algumas autorizações. A app só as pede quando precisa delas.
+macOS asks for a few permissions. The app only asks when a feature needs one.
 
-| Permissão | Para quê |
+| Permission | Used for |
 | --- | --- |
-| **Keychain** | Ler a sessão do Claude Code (`Claude Code-credentials`). Escolhe "Permitir sempre". |
-| **Acessibilidade** | Mover janelas, alternador `⌥Tab`, colar a partir do histórico e bloquear o teclado. Ativa em Definições do Sistema ▸ Privacidade e Segurança ▸ Acessibilidade. |
+| **Keychain** | Reading the Claude Code session (`Claude Code-credentials`). Choose "Always Allow". |
+| **Accessibility** | Moving windows, the `⌥Tab` switcher, pasting from the clipboard history and blocking the keyboard. Enable it in System Settings ▸ Privacy & Security ▸ Accessibility. |
 
-Como a app usa uma assinatura ad-hoc, o macOS pode voltar a pedir estas permissões depois de cada nova compilação.
+Because the app uses an ad-hoc signature, macOS may ask for these permissions again after each new build.
 
-## Atalhos
+## Shortcuts
 
-| Atalho | Ação |
+| Shortcut | Action |
 | --- | --- |
-| `⌃⌥←` `⌃⌥→` `⌃⌥↑` `⌃⌥↓` | Metade esquerda, direita, de cima, de baixo |
-| `⌃⌥U` `⌃⌥I` `⌃⌥J` `⌃⌥K` | Quartos: superior esquerdo, superior direito, inferior esquerdo, inferior direito |
-| `⌃⌥↩` | Maximizar |
-| `⌃⌥C` | Centrar |
-| `⌃⌥V` | Histórico do clipboard junto ao rato (`↑` `↓` para escolher, `↩` para colar, `⎋` para fechar) |
-| `⌥Tab` | Alternar janelas (`⌥⇧Tab` abre já na última, `⇧` recua, largar `⌥` escolhe, `⎋` cancela) |
+| `⌃⌥←` `⌃⌥→` `⌃⌥↑` `⌃⌥↓` | Left, right, top, bottom half |
+| `⌃⌥U` `⌃⌥I` `⌃⌥J` `⌃⌥K` | Quarters: top left, top right, bottom left, bottom right |
+| `⌃⌥↩` | Maximize |
+| `⌃⌥C` | Center |
+| `⌃⌥V` | Clipboard history next to the pointer (`↑` `↓` to choose, `↩` to paste, `⎋` to close) |
+| `⌥Tab` | Switch windows (`⌥⇧Tab` starts on the last one, `⇧` goes back, releasing `⌥` picks, `⎋` cancels) |
 
-Todos os atalhos, exceto `⌥Tab`, podem ser mudados nas definições. Com o alternador ativo, `⌥Tab` fica sempre reservado para a Attic Shelf, mesmo quando não há janelas para mostrar.
+Every shortcut except `⌥Tab` can be changed in the settings. While the switcher is active, `⌥Tab` is always reserved for Attic Shelf, even when there are no windows to show.
 
-## Como funciona o uso do Claude
+## How Claude usage works
 
-A app lê o token de acesso que o Claude Code guarda no Keychain e pede à Anthropic os mesmos números que o comando `/usage` mostra. Atualiza a cada 5 minutos e sempre que abres o painel.
+The app reads the access token that Claude Code stores in the keychain and asks Anthropic for the same numbers the `/usage` command shows. It refreshes every 5 minutes and whenever you open the panel.
 
-- O token de renovação **nunca** é lido nem usado, por isso a Attic Shelf não interfere com a sessão do Claude Code. Se a sessão expirar, o cartão pede-te para abrires o Claude Code.
-- O endereço usado (`/api/oauth/usage`) não é documentado oficialmente e pode mudar sem aviso. Todo o código que depende dele está em `Sources/AtticShelfCore/Claude/ClaudeUsageClient.swift`.
+- The refresh token is **never** read or used, so Attic Shelf can't interfere with your Claude Code session. If the session expires, the card asks you to open Claude Code.
+- The endpoint (`/api/oauth/usage`) is not officially documented and may change without notice. All code that depends on it is in `Sources/AtticShelfCore/Claude/ClaudeUsageClient.swift`.
 
-## Privacidade
+## Privacy
 
-- Sem contas, sem telemetria, sem sincronização. A única ligação à internet é o pedido de uso do Claude à Anthropic.
-- O histórico do clipboard fica em `~/Library/Application Support/Attic Shelf/`. Itens marcados como sensíveis por gestores de passwords (`org.nspasteboard.ConcealedType`, `org.nspasteboard.TransientType`) não são guardados. Imagens acima de 5 MB e texto acima de 1 MB não vão para o disco.
+- No accounts, no telemetry, no sync. The only network request is the Claude usage request to Anthropic.
+- Clipboard history is stored in `~/Library/Application Support/Attic Shelf/`, readable only by your user. Items that password managers mark as sensitive (`org.nspasteboard.ConcealedType`, `TransientType`, `AutoGeneratedType` and 1Password items) are never saved. Images over 5 MB and text over 1 MB are not written to disk.
 
-## Estrutura do projeto
+## Project structure
 
 ```
 Sources/
-  AtticShelfCore/   Lógica sem interface: Claude, sistema, bateria, clipboard,
-                    janelas, atalhos, teclado e definições (testada)
-  AtticShelf/       App SwiftUI: barra de menus, painel, cartões, janelas flutuantes
+  AtticShelfCore/   UI-free logic: Claude, system, battery, clipboard,
+                    windows, hotkeys, keyboard and settings (tested)
+  AtticShelf/       SwiftUI app: menu bar, panel, cards, floating windows
 Tests/
   AtticShelfCoreTests/
-Resources/          Info.plist e ícone da app (AppIcon.icns)
-assets/             Logo (SVG e PNG) e imagens do README
-scripts/bundle.sh   Monta e assina o .app
+Resources/          Info.plist and app icon (AppIcon.icns)
+assets/             Logo (SVG and PNG) and README images
+scripts/bundle.sh   Builds and signs the .app
 ```
 
-## Licença
+## License
 
-Distribuída sob a licença MIT. Consulta o ficheiro [`LICENSE`](LICENSE).
+Released under the MIT License. See [`LICENSE`](LICENSE).
