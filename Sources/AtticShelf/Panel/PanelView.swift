@@ -37,6 +37,7 @@ struct PanelView: View {
                 BatteryCard(state: battery)
             }
             ClipboardCard(store: services.clipboard)
+            WindowsCard()
             footer
         }
     }

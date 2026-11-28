@@ -20,6 +20,7 @@ final class AppServices {
         claude.start()
         battery.start()
         clipboard.start()
+        WindowMover.trackActiveApp()
         registerHotkeys(HotkeyAction.defaults)
     }
 
@@ -34,7 +35,7 @@ final class AppServices {
         case .clipboard:
             showClipboardPicker()
         default:
-            break
+            if let position = WindowPosition(action) { WindowMover.apply(position) }
         }
     }
 
