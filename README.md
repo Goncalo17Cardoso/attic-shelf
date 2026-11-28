@@ -89,10 +89,10 @@ macOS asks for a few permissions. The app only asks when a feature needs one.
 
 | Permission | Used for |
 | --- | --- |
-| **Keychain** | Reading the Claude Code session (`Claude Code-credentials`). Choose "Always Allow". |
+| **Keychain** | Reading the Claude Code session (`Claude Code-credentials`). The app reads it through `/usr/bin/security`, the same tool Claude Code uses to save it, so macOS normally doesn't ask for your password. |
 | **Accessibility** | Moving windows, the `⌥Tab` switcher, pasting from the clipboard history and blocking the keyboard. Enable it in System Settings ▸ Privacy & Security ▸ Accessibility. |
 
-Because the app uses an ad-hoc signature, macOS may ask for these permissions again after each new build.
+Because the app uses an ad-hoc signature, macOS may ask for Accessibility again after each new build.
 
 ## Shortcuts
 

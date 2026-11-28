@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 public enum ClaudeCredentialsError: Error, Equatable {
     /// Claude Code has no session on this Mac.
@@ -38,23 +37,32 @@ public struct ClaudeCredentials: Equatable, Sendable {
         return ClaudeCredentials(accessToken: payload.claudeAiOauth.accessToken, expiresAt: expiry)
     }
 
+    /// Reads the item through `/usr/bin/security`, the tool Claude Code uses to write it.
+    /// That tool is on the item's access list, so macOS doesn't ask for the login
+    /// password — reading it directly would prompt again after every build of this app.
     public static func readFromKeychain() throws -> ClaudeCredentials {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: keychainService,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        switch status {
-        case errSecSuccess:
-            guard let data = result as? Data else { throw ClaudeCredentialsError.malformed }
-            return try parse(data)
-        case errSecItemNotFound:
-            throw ClaudeCredentialsError.notFound
-        default:
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/security")
+        process.arguments = ["find-generic-password", "-s", keychainService, "-w"]
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        do {
+            try process.run()
+        } catch {
             throw ClaudeCredentialsError.accessDenied
+        }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return try fromSecurityTool(status: process.terminationStatus, output: data)
+    }
+
+    /// Interprets the exit status and output of `security find-generic-password -w`.
+    static func fromSecurityTool(status: Int32, output: Data) throws -> ClaudeCredentials {
+        switch status {
+        case 0: return try parse(output)
+        case 44: throw ClaudeCredentialsError.notFound // errSecItemNotFound
+        default: throw ClaudeCredentialsError.accessDenied
         }
     }
 }

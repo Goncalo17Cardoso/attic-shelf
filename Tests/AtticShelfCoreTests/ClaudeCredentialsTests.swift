@@ -16,3 +16,24 @@ import Testing
         }
     }
 }
+
+@Suite struct SecurityToolResultTests {
+    let json = Data(#"{"claudeAiOauth":{"accessToken":"t","expiresAt":1764340000000}}"#.utf8)
+
+    @Test func successParsesOutput() throws {
+        let credentials = try ClaudeCredentials.fromSecurityTool(status: 0, output: json + Data("\n".utf8))
+        #expect(credentials.accessToken == "t")
+    }
+
+    @Test func itemNotFound() {
+        #expect(throws: ClaudeCredentialsError.notFound) {
+            try ClaudeCredentials.fromSecurityTool(status: 44, output: Data())
+        }
+    }
+
+    @Test func otherFailureIsAccessDenied() {
+        #expect(throws: ClaudeCredentialsError.accessDenied) {
+            try ClaudeCredentials.fromSecurityTool(status: 128, output: Data())
+        }
+    }
+}
