@@ -12,10 +12,12 @@ struct AtticShelfApp: App {
     private let services = AppServices.shared
 
     var body: some Scene {
-        MenuBarExtra("Attic Shelf", systemImage: "books.vertical") {
+        MenuBarExtra {
             PanelView()
                 .environment(services)
                 .environment(services.navigation)
+        } label: {
+            MenuBarLabel(services: services)
         }
         .menuBarExtraStyle(.window)
     }

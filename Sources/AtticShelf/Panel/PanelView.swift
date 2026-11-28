@@ -1,3 +1,4 @@
+import AtticShelfCore
 import SwiftUI
 
 struct PanelView: View {
@@ -13,8 +14,7 @@ struct PanelView: View {
                 case .clipboard:
                     ClipboardListView(store: services.clipboard).transition(.pageForward)
                 case .settings:
-                    SubpageView(title: "Definições") { Text("Em breve").foregroundStyle(.secondary) }
-                        .transition(.pageForward)
+                    SettingsView().transition(.pageForward)
                 }
             }
             .padding(Theme.spacing)
@@ -27,21 +27,37 @@ struct PanelView: View {
         }
         .onDisappear {
             services.system.setActive(false)
+            navigation.go(.home)
         }
         .tint(.primary)
     }
 
+    private var visibleModules: [Module] {
+        let settings = services.settings.settings
+        return settings.modules.filter { !settings.hiddenModules.contains($0) }
+    }
+
     private var home: some View {
         VStack(spacing: Theme.spacing) {
-            ClaudeCard(store: services.claude).appearEffect(delay: 0)
-            SystemCard(store: services.system).appearEffect(delay: 0.03)
-            if let battery = services.battery.state {
-                BatteryCard(state: battery).appearEffect(delay: 0.06)
+            ForEach(Array(visibleModules.enumerated()), id: \.element) { index, module in
+                card(for: module)
+                    .appearEffect(delay: Double(index) * 0.03)
+                    .transition(.scale(scale: 0.96).combined(with: .opacity))
             }
-            ClipboardCard(store: services.clipboard).appearEffect(delay: 0.09)
-            WindowsCard().appearEffect(delay: 0.12)
-            CleaningCard(controller: services.cleaning).appearEffect(delay: 0.15)
             footer
+        }
+    }
+
+    @ViewBuilder
+    private func card(for module: Module) -> some View {
+        switch module {
+        case .claude: ClaudeCard(store: services.claude)
+        case .system: SystemCard(store: services.system)
+        case .battery:
+            if let battery = services.battery.state { BatteryCard(state: battery) }
+        case .clipboard: ClipboardCard(store: services.clipboard)
+        case .windows: WindowsCard()
+        case .cleaning: CleaningCard(controller: services.cleaning)
         }
     }
 

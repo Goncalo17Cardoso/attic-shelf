@@ -1,0 +1,89 @@
+import Foundation
+import Observation
+
+public enum Module: String, CaseIterable, Codable, Sendable {
+    case claude, system, battery, clipboard, windows, cleaning
+
+    public var title: String {
+        switch self {
+        case .claude: "Claude"
+        case .system: "Sistema"
+        case .battery: "Bateria"
+        case .clipboard: "Clipboard"
+        case .windows: "Janelas"
+        case .cleaning: "Limpar teclado"
+        }
+    }
+}
+
+public enum MenuBarText: String, CaseIterable, Codable, Sendable {
+    case none, claudeSession, cpu, battery
+
+    public var title: String {
+        switch self {
+        case .none: "Nada"
+        case .claudeSession: "Sessão Claude"
+        case .cpu: "CPU"
+        case .battery: "Bateria"
+        }
+    }
+}
+
+extension HotkeyAction: CodingKeyRepresentable {}
+
+public struct AppSettings: Codable, Equatable, Sendable {
+    public var modules: [Module]
+    public var hiddenModules: Set<Module>
+    public var menuBarText: MenuBarText
+    public var hotkeys: [HotkeyAction: Hotkey]
+
+    public static let `default` = AppSettings(
+        modules: Module.allCases,
+        hiddenModules: [],
+        menuBarText: .none,
+        hotkeys: HotkeyAction.defaults
+    )
+
+    public init(modules: [Module], hiddenModules: Set<Module>, menuBarText: MenuBarText, hotkeys: [HotkeyAction: Hotkey]) {
+        self.modules = modules
+        self.hiddenModules = hiddenModules
+        self.menuBarText = menuBarText
+        self.hotkeys = hotkeys
+    }
+
+    /// Decodes saved settings, filling in anything added in later versions.
+    /// Unreadable data gives the defaults.
+    public static func decode(_ data: Data) -> AppSettings {
+        guard var settings = try? JSONDecoder().decode(AppSettings.self, from: data) else { return .default }
+        var seen = Set<Module>()
+        settings.modules = settings.modules.filter { seen.insert($0).inserted }
+        settings.modules += Module.allCases.filter { !seen.contains($0) }
+        for (action, hotkey) in HotkeyAction.defaults where settings.hotkeys[action] == nil {
+            settings.hotkeys[action] = hotkey
+        }
+        return settings
+    }
+}
+
+/// Persists `AppSettings` as JSON in UserDefaults.
+@MainActor @Observable
+public final class SettingsStore {
+    public static let key = "settings.v1"
+
+    public var settings: AppSettings {
+        didSet { save() }
+    }
+
+    @ObservationIgnored private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        self.settings = defaults.data(forKey: Self.key).map(AppSettings.decode) ?? .default
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(settings) {
+            defaults.set(data, forKey: Self.key)
+        }
+    }
+}

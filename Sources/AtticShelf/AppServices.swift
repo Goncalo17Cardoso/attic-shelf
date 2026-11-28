@@ -14,8 +14,15 @@ final class AppServices {
     private var picker: FloatingPanel?
     let switcher = SwitcherController()
     let cleaning = CleaningController()
+    let settings = SettingsStore()
 
     private init() {}
+
+    /// Applies settings that affect background work. Called after every change.
+    func apply(_ settings: AppSettings) {
+        registerHotkeys(settings.hotkeys)
+        system.setActive(settings.menuBarText == .cpu, reason: .menuBar)
+    }
 
     /// Called once the app has finished launching.
     func start() {
@@ -24,7 +31,7 @@ final class AppServices {
         clipboard.start()
         WindowMover.trackActiveApp()
         switcher.install()
-        registerHotkeys(HotkeyAction.defaults)
+        apply(settings.settings)
     }
 
     func registerHotkeys(_ bindings: [HotkeyAction: Hotkey]) {

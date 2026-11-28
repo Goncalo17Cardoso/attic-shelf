@@ -1,0 +1,36 @@
+import Foundation
+import Testing
+@testable import AtticShelfCore
+
+@Suite struct AppSettingsTests {
+    @Test func defaults() {
+        let settings = AppSettings.default
+        #expect(settings.modules == [.claude, .system, .battery, .clipboard, .windows, .cleaning])
+        #expect(settings.hiddenModules.isEmpty)
+        #expect(settings.menuBarText == .none)
+        #expect(settings.hotkeys == HotkeyAction.defaults)
+    }
+
+    @Test func roundTrip() throws {
+        var settings = AppSettings.default
+        settings.modules = [.battery, .claude, .system, .clipboard, .windows, .cleaning]
+        settings.hiddenModules = [.windows]
+        settings.menuBarText = .claudeSession
+        settings.hotkeys[.clipboard] = Hotkey(keyCode: 9, modifiers: [.command, .shift])
+        let data = try JSONEncoder().encode(settings)
+        #expect(AppSettings.decode(data) == settings)
+    }
+
+    @Test func missingModuleIsAppended() throws {
+        let json = #"{"modules":["system","claude","battery","clipboard","windows"],"hiddenModules":[],"menuBarText":"cpu","hotkeys":{}}"#
+        let settings = AppSettings.decode(Data(json.utf8))
+        #expect(settings.modules == [.system, .claude, .battery, .clipboard, .windows, .cleaning])
+        #expect(settings.menuBarText == .cpu)
+        #expect(settings.hotkeys == HotkeyAction.defaults)
+    }
+
+    @Test func unknownJSONGivesDefault() {
+        #expect(AppSettings.decode(Data("garbage".utf8)) == .default)
+        #expect(AppSettings.decode(Data(#"{"modules":["nope"]}"#.utf8)) == .default)
+    }
+}
