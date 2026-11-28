@@ -12,6 +12,14 @@
   Visual Liquid Glass, minimalista, só a preto e branco. Feita em Swift e SwiftUI.
 </p>
 
+<p align="center">
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip"><b>Descarregar a Attic Shelf 0.1.0</b></a>
+  ·
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0">Notas da versão</a>
+  ·
+  <a href="https://github.com/Goncalo17Cardoso/attic-shelf/releases">Todas as versões</a>
+</p>
+
 ## Aspeto
 
 <p align="center">
@@ -50,7 +58,7 @@ Tudo vive num painel que abre ao clicar no ícone da barra de menus. Nas defini�
 
 ## Instalar
 
-1. Descarrega o `Attic-Shelf-<versão>.zip` da página de [Releases](https://github.com/Goncalo17Cardoso/attic-shelf/releases/latest).
+1. Descarrega o [`Attic-Shelf-0.1.0.zip`](https://github.com/Goncalo17Cardoso/attic-shelf/releases/download/v0.1.0/Attic-Shelf-0.1.0.zip) (versão mais recente: [v0.1.0](https://github.com/Goncalo17Cardoso/attic-shelf/releases/tag/v0.1.0)).
 2. Descomprime e arrasta a **Attic Shelf** para `/Applications`.
 3. A app não está notarizada pela Apple, por isso o macOS bloqueia a primeira abertura. Abre-a uma vez com clique direito ▸ **Abrir**, ou corre:
 
