@@ -20,7 +20,11 @@ struct PanelView: View {
         }
         .frame(width: Theme.panelWidth)
         .onAppear {
+            services.system.setActive(true)
             Task { await services.claude.refresh(force: false) }
+        }
+        .onDisappear {
+            services.system.setActive(false)
         }
         .tint(.primary)
     }
@@ -28,6 +32,7 @@ struct PanelView: View {
     private var home: some View {
         VStack(spacing: Theme.spacing) {
             ClaudeCard(store: services.claude)
+            SystemCard(store: services.system)
             footer
         }
     }

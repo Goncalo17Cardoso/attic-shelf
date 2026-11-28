@@ -6,6 +6,7 @@ import SwiftUI
 final class AppServices {
     let navigation = PanelNavigation()
     let claude = ClaudeUsageStore()
+    let system = SystemStatsStore()
 
     init() {
         claude.start()
