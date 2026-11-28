@@ -3,6 +3,8 @@ import SwiftUI
 
 struct WindowsCard: View {
     @State private var trusted = Accessibility.isTrusted
+    /// Forces the trusted layout (used when rendering README images).
+    var previewTrusted = false
 
     private let grid: [(WindowPosition, String, String)] = [
         (.leftHalf, "rectangle.lefthalf.filled", "Metade esquerda"),
@@ -19,7 +21,7 @@ struct WindowsCard: View {
 
     var body: some View {
         ModuleCard(title: "Janelas", systemImage: "macwindow") {
-            if trusted {
+            if trusted || previewTrusted {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                     ForEach(grid, id: \.1) { position, symbol, help in
                         Button { WindowMover.apply(position) } label: {

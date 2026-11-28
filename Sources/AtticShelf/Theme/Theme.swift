@@ -10,10 +10,38 @@ enum Theme {
     static let selection = Color.primary.opacity(0.15)
 }
 
+extension Theme {
+    /// True only while rendering README images: `ImageRenderer` cannot draw
+    /// Liquid Glass, so a flat translucent stand-in is used instead.
+    @MainActor static var isRenderingPreview = false
+}
+
 extension View {
     /// Glass surface used by cards and floating windows.
+    @ViewBuilder
     func glassSurface(cornerRadius: CGFloat = Theme.cornerRadius) -> some View {
-        glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        if Theme.isRenderingPreview {
+            background {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(LinearGradient(colors: [.white.opacity(0.14), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(.white.opacity(0.16), lineWidth: 1))
+            }
+        } else {
+            glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        }
+    }
+
+    /// A glass button, or its preview stand-in.
+    @ViewBuilder
+    func glassButtonStyle() -> some View {
+        if Theme.isRenderingPreview {
+            buttonStyle(.plain)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
+                .glassSurface(cornerRadius: 10)
+        } else {
+            buttonStyle(.glass)
+        }
     }
 }
 

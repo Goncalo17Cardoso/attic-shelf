@@ -71,7 +71,7 @@ struct CleaningOverlay: View {
                     .contentTransition(.numericText(countsDown: true))
                     .animation(Motion.quick, value: cleaner.secondsLeft)
                 Button("Terminar") { cleaner.stop() }
-                    .buttonStyle(.glass)
+                    .glassButtonStyle()
                     .controlSize(.large)
             }
             .padding(40)
@@ -94,7 +94,7 @@ struct CleaningCard: View {
             } label: {
                 Text("Limpar teclado").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glass)
+            .glassButtonStyle()
         }
     }
 }

@@ -2,6 +2,13 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let folder = PreviewRenderer.outputFolder {
+            Task { @MainActor in
+                await PreviewRenderer.run(into: folder)
+                exit(0)
+            }
+            return
+        }
         AppServices.shared.start()
     }
 }

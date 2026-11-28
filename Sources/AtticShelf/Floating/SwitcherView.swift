@@ -19,6 +19,15 @@ final class SwitcherController {
         tap.install()
     }
 
+    /// Fills the switcher with fixed entries (used when rendering README images).
+    @ObservationIgnored private(set) var previewIcons: [String: NSImage] = [:]
+
+    func preview(_ entries: [SwitcherEntry], icons: [String: NSImage], selected: Int) {
+        previewIcons = icons
+        model = SwitcherModel(entries: entries)
+        while model.selected != selected { model.next() }
+    }
+
     private func show() {
         let list = WindowList.current()
         windows = Dictionary(list.map { ($0.entry.id, $0.window) }, uniquingKeysWith: { first, _ in first })
@@ -55,7 +64,7 @@ struct SwitcherView: View {
         VStack(spacing: 2) {
             ForEach(Array(controller.model.entries.prefix(12).enumerated()), id: \.element.id) { index, entry in
                 HStack(spacing: 10) {
-                    if let icon = NSRunningApplication(processIdentifier: entry.pid)?.icon {
+                    if let icon = controller.previewIcons[entry.id] ?? NSRunningApplication(processIdentifier: entry.pid)?.icon {
                         Image(nsImage: icon).resizable().frame(width: 20, height: 20)
                     }
                     VStack(alignment: .leading, spacing: 0) {

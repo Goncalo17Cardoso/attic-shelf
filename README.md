@@ -1,8 +1,32 @@
-# Attic Shelf
+<p align="center">
+  <img src="assets/logo.png" width="160" alt="Logo da Attic Shelf">
+</p>
 
-Uma app de barra de menus para macOS, gratuita, que junta numa só prateleira as pequenas ferramentas que se usam todos os dias — e mostra quanto já gastaste do teu plano Claude.
+<h1 align="center">Attic Shelf</h1>
 
-Visual Liquid Glass, minimalista, só a preto e branco. Feita em Swift e SwiftUI.
+<p align="center">
+  Uma app de barra de menus para macOS, gratuita, que junta numa só prateleira as pequenas ferramentas que se usam todos os dias — e mostra quanto já gastaste do teu plano Claude.
+</p>
+
+<p align="center">
+  Visual Liquid Glass, minimalista, só a preto e branco. Feita em Swift e SwiftUI.
+</p>
+
+## Aspeto
+
+<p align="center">
+  <img src="assets/screenshots/panel.png" width="340" alt="Painel principal com os cartões Claude, Sistema, Bateria, Clipboard, Janelas e Teclado">
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/switcher.png" width="420" alt="Alternador de janelas ⌥Tab">
+  <img src="assets/screenshots/clipboard.png" width="380" alt="Histórico do clipboard aberto com ⌃⌥V">
+</p>
+
+<p align="center"><sub>Painel principal · alternador <code>⌥Tab</code> · histórico do clipboard <code>⌃⌥V</code></sub></p>
+
+> As imagens são geradas a partir das vistas reais da app, com dados de exemplo no Claude, no clipboard e no alternador. O vidro aparece simplificado: o Liquid Glass verdadeiro só é desenhado no ecrã. Para as gerar de novo:
+> `"build/Attic Shelf.app/Contents/MacOS/AtticShelf" --render-previews assets/screenshots`
 
 ## O que faz
 
@@ -86,10 +110,7 @@ Sources/
   AtticShelf/       App SwiftUI: barra de menus, painel, cartões, janelas flutuantes
 Tests/
   AtticShelfCoreTests/
-Resources/Info.plist
+Resources/          Info.plist e ícone da app (AppIcon.icns)
+assets/             Logo (SVG e PNG) e imagens do README
 scripts/bundle.sh   Monta e assina o .app
 ```
-
-## Inspiração
-
-Inspirada no [OneMenu](https://www.macstories.net/club/onemenu/), uma app paga com módulos parecidos. A Attic Shelf é independente, gratuita e acrescenta o uso do plano Claude.
