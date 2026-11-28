@@ -13,6 +13,7 @@ final class AppServices {
     let clipboard = ClipboardStore()
     private var picker: FloatingPanel?
     let switcher = SwitcherController()
+    let cleaning = CleaningController()
 
     private init() {}
 

@@ -40,6 +40,7 @@ struct PanelView: View {
             }
             ClipboardCard(store: services.clipboard).appearEffect(delay: 0.09)
             WindowsCard().appearEffect(delay: 0.12)
+            CleaningCard(controller: services.cleaning).appearEffect(delay: 0.15)
             footer
         }
     }
