@@ -5,7 +5,7 @@ import Testing
 @Suite struct AppSettingsTests {
     @Test func defaults() {
         let settings = AppSettings.default
-        #expect(settings.modules == [.claude, .system, .battery, .clipboard, .windows, .cleaning])
+        #expect(settings.modules == [.claude, .system, .battery, .clipboard, .windows, .cleaning, .diskCleanup])
         #expect(settings.hiddenModules.isEmpty)
         #expect(settings.menuBarText == .none)
         #expect(settings.hotkeys == HotkeyAction.defaults)
@@ -13,7 +13,7 @@ import Testing
 
     @Test func roundTrip() throws {
         var settings = AppSettings.default
-        settings.modules = [.battery, .claude, .system, .clipboard, .windows, .cleaning]
+        settings.modules = [.battery, .claude, .system, .clipboard, .windows, .cleaning, .diskCleanup]
         settings.hiddenModules = [.windows]
         settings.menuBarText = .claudeSession
         settings.hotkeys[.clipboard] = Hotkey(keyCode: 9, modifiers: [.command, .shift])
@@ -24,7 +24,7 @@ import Testing
     @Test func missingModuleIsAppended() throws {
         let json = #"{"modules":["system","claude","battery","clipboard","windows"],"hiddenModules":[],"menuBarText":"cpu","hotkeys":{}}"#
         let settings = AppSettings.decode(Data(json.utf8))
-        #expect(settings.modules == [.system, .claude, .battery, .clipboard, .windows, .cleaning])
+        #expect(settings.modules == [.system, .claude, .battery, .clipboard, .windows, .cleaning, .diskCleanup])
         #expect(settings.menuBarText == .cpu)
         #expect(settings.hotkeys == HotkeyAction.defaults)
     }

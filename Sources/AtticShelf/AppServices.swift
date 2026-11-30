@@ -15,6 +15,7 @@ final class AppServices {
     let switcher = SwitcherController()
     let cleaning = CleaningController()
     let settings = SettingsStore()
+    let cleanup = CleanupStore()
     let outsideClick = OutsideClickGuard()
     weak var panelWindow: NSWindow?
 

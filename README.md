@@ -44,6 +44,7 @@
 | **Windows** | Snap the active window to halves or quarters, maximize it or center it. |
 | **Switcher** | `⌥Tab` shows every open window, across all apps. |
 | **Keyboard cleaning** | Blocks the keyboard for up to 60 seconds so you can wipe it. |
+| **Disk cleanup** | Finds app caches, logs, old temporary files and developer caches (Xcode DerivedData, npm, `~/.cache`). You review the list, pick what goes, and it moves to the Trash. |
 
 Everything lives in one panel that opens from the menu bar icon. In the settings you can hide or reorder modules, choose the text next to the icon (Claude session, CPU or battery), change shortcuts and launch the app at login.
 
@@ -88,6 +89,7 @@ macOS asks for a few permissions. The app only asks when a feature needs one.
 | --- | --- |
 | **Keychain** | Reading the Claude Code session (`Claude Code-credentials`). The app reads it through `/usr/bin/security`, the same tool Claude Code uses to save it, so macOS normally doesn't ask for your password. |
 | **Accessibility** | Moving windows, the `⌥Tab` switcher, pasting from the clipboard history and blocking the keyboard. Enable it in System Settings ▸ Privacy & Security ▸ Accessibility. |
+| **Automation (Finder)** | Only for **Empty Trash** in Disk cleanup. Asked the first time you use it. |
 
 Because the app uses an ad-hoc signature, macOS may ask for Accessibility again after each new build.
 

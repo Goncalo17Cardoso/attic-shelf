@@ -15,6 +15,8 @@ struct PanelView: View {
                     ClipboardListView(store: services.clipboard).transition(.pageForward)
                 case .settings:
                     SettingsView().transition(.pageForward)
+                case .cleanup:
+                    CleanupListView(store: services.cleanup).transition(.pageForward)
                 }
             }
             .padding(Theme.spacing)
@@ -66,6 +68,7 @@ struct PanelView: View {
         case .clipboard: ClipboardCard(store: services.clipboard)
         case .windows: WindowsCard()
         case .cleaning: CleaningCard(controller: services.cleaning)
+        case .diskCleanup: CleanupCard(store: services.cleanup)
         }
     }
 

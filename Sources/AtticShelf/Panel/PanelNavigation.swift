@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum PanelRoute: Hashable {
-    case home, clipboard, settings
+    case home, clipboard, settings, cleanup
 }
 
 @MainActor @Observable

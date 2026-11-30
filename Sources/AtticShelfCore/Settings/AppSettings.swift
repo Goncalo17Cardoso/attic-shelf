@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 public enum Module: String, CaseIterable, Codable, Sendable {
-    case claude, system, battery, clipboard, windows, cleaning
+    case claude, system, battery, clipboard, windows, cleaning, diskCleanup
 
     public var title: String {
         switch self {
@@ -12,6 +12,7 @@ public enum Module: String, CaseIterable, Codable, Sendable {
         case .clipboard: "Clipboard"
         case .windows: "Windows"
         case .cleaning: "Keyboard cleaning"
+        case .diskCleanup: "Disk cleanup"
         }
     }
 }

@@ -84,6 +84,19 @@ enum PreviewRenderer {
         switcher.preview(entries, icons: icons, selected: 1)
         render(SwitcherView(controller: switcher).padding(24), background: true, to: folder.appending(path: "switcher.png"))
 
+        let cleanupSamples: [CleanupItem] = [
+            .init(url: URL(fileURLWithPath: "/p/1"), name: "JetBrains", category: .caches, size: 9_400_000_000),
+            .init(url: URL(fileURLWithPath: "/p/2"), name: "com.spotify.client", category: .caches, size: 2_000_000_000),
+            .init(url: URL(fileURLWithPath: "/p/3"), name: "Google", category: .caches, size: 1_400_000_000),
+            .init(url: URL(fileURLWithPath: "/p/4"), name: "DiagnosticReports", category: .logs, size: 48_000_000),
+            .init(url: URL(fileURLWithPath: "/p/5"), name: "npm cache", category: .developer, size: 9_000_000_000),
+            .init(url: URL(fileURLWithPath: "/p/6"), name: "Xcode DerivedData", category: .developer, size: 242_000_000),
+        ]
+        let cleanup = CleanupStore(scan: { cleanupSamples }, trash: { _ in })
+        await cleanup.scan()
+        cleanup.toggle(cleanupSamples[1])
+        render(CleanupListView(store: cleanup).padding(Theme.spacing).frame(width: Theme.panelWidth).padding(14).environment(navigation), background: true, to: folder.appending(path: "cleanup.png"))
+
         try? FileManager.default.removeItem(at: clipboardFolder)
     }
 
