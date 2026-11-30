@@ -66,7 +66,7 @@ public enum ClaudeCodeProcess {
         var buffer = [CChar](repeating: 0, count: 4096)
         for pid in pids.prefix(Int(filled)) where pid > 0 {
             guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { continue }
-            let path = String(cString: buffer)
+            let path = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
             let name = (path as NSString).lastPathComponent
             let arguments = name == "node" ? Self.arguments(of: pid) : []
             if matches(path: path, arguments: arguments) { return true }
