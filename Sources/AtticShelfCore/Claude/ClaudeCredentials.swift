@@ -9,23 +9,30 @@ public enum ClaudeCredentialsError: Error, Equatable {
 }
 
 /// The Claude Code OAuth session, read from the macOS keychain.
-/// Only the access token is used; the refresh token is never read, so
-/// Attic Shelf can never rotate (and break) Claude Code's session.
+/// The refresh token is only used when the session has expired and Claude Code
+/// is closed (see `ClaudeUsageStore`), and the renewed session is written back
+/// so Claude Code keeps working.
 public struct ClaudeCredentials: Equatable, Sendable {
     public static let keychainService = "Claude Code-credentials"
 
     public let accessToken: String
     public let expiresAt: Date?
+    public let refreshToken: String?
+    /// The keychain item exactly as stored, so a renewal can keep every other field.
+    public let raw: Data
 
-    public init(accessToken: String, expiresAt: Date?) {
+    public init(accessToken: String, expiresAt: Date?, refreshToken: String? = nil, raw: Data = Data()) {
         self.accessToken = accessToken
         self.expiresAt = expiresAt
+        self.refreshToken = refreshToken
+        self.raw = raw
     }
 
     public static func parse(_ data: Data) throws -> ClaudeCredentials {
         struct Payload: Decodable {
             struct OAuth: Decodable {
                 let accessToken: String
+                let refreshToken: String?
                 let expiresAt: Double?
             }
             let claudeAiOauth: OAuth
@@ -34,7 +41,63 @@ public struct ClaudeCredentials: Equatable, Sendable {
             throw ClaudeCredentialsError.malformed
         }
         let expiry = payload.claudeAiOauth.expiresAt.map { Date(timeIntervalSince1970: $0 / 1000) }
-        return ClaudeCredentials(accessToken: payload.claudeAiOauth.accessToken, expiresAt: expiry)
+        return ClaudeCredentials(
+            accessToken: payload.claudeAiOauth.accessToken,
+            expiresAt: expiry,
+            refreshToken: payload.claudeAiOauth.refreshToken,
+            raw: data
+        )
+    }
+
+    /// Returns `stored` with new tokens in `claudeAiOauth`, leaving every other field as it was.
+    public static func updatingTokens(in stored: Data, accessToken: String, refreshToken: String, expiresAt: Date) throws -> Data {
+        var object = (try? JSONSerialization.jsonObject(with: stored) as? [String: Any]) ?? [:]
+        var oauth = object["claudeAiOauth"] as? [String: Any] ?? [:]
+        oauth["accessToken"] = accessToken
+        oauth["refreshToken"] = refreshToken
+        oauth["expiresAt"] = Int64((expiresAt.timeIntervalSince1970 * 1000).rounded())
+        object["claudeAiOauth"] = oauth
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    /// Writes the session back with `/usr/bin/security`, keeping the item's access list.
+    /// The data goes in through standard input as hex, never on the command line.
+    public static func saveToKeychain(_ data: Data) throws {
+        let account = try keychainAccount()
+        let hex = data.map { String(format: "%02x", $0) }.joined()
+        let command = "add-generic-password -U -a \"\(account)\" -s \"\(keychainService)\" -X \(hex)\n"
+        let status = try runSecurity(["-i"], input: Data(command.utf8)).status
+        guard status == 0 else { throw ClaudeCredentialsError.accessDenied }
+    }
+
+    /// The account name of the existing item (usually the macOS user name).
+    static func keychainAccount() throws -> String {
+        let result = try runSecurity(["find-generic-password", "-s", keychainService], input: nil)
+        guard result.status == 0 else { throw ClaudeCredentialsError.notFound }
+        let text = String(decoding: result.output, as: UTF8.self)
+        guard let line = text.split(separator: "\n").first(where: { $0.contains("\"acct\"<blob>=") }),
+              let start = line.range(of: "=\"")?.upperBound, line.hasSuffix("\"")
+        else { return NSUserName() }
+        return String(line[start..<line.index(before: line.endIndex)])
+    }
+
+    private static func runSecurity(_ arguments: [String], input: Data?) throws -> (status: Int32, output: Data) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/security")
+        process.arguments = arguments
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        let inputPipe = Pipe()
+        process.standardInput = input == nil ? FileHandle.nullDevice : inputPipe
+        try process.run()
+        if let input {
+            inputPipe.fileHandleForWriting.write(input)
+            try? inputPipe.fileHandleForWriting.close()
+        }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return (process.terminationStatus, data)
     }
 
     /// Reads the item through `/usr/bin/security`, the tool Claude Code uses to write it.

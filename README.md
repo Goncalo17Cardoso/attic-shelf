@@ -46,7 +46,7 @@
 | **Keyboard cleaning** | Blocks the keyboard for up to 60 seconds so you can wipe it. |
 | **Disk cleanup** | Finds app caches, logs, old temporary files and developer caches (Xcode DerivedData, npm, `~/.cache`). You review the list, pick what goes, and it moves to the Trash. |
 
-Everything lives in one panel that opens from the menu bar icon. In the settings you can hide or reorder modules, choose the text next to the icon (Claude session, CPU or battery), change shortcuts and launch the app at login.
+Everything lives in one panel that opens from the menu bar icon. In the settings you can hide or reorder modules, choose the text next to the icon (Claude session, week or both, CPU or battery), change shortcuts and launch the app at login.
 
 ## Requirements
 
@@ -110,8 +110,9 @@ Every shortcut except `⌥Tab` can be changed in the settings. While the switche
 
 The app reads the access token that Claude Code stores in the keychain and asks Anthropic for the same numbers the `/usage` command shows. It refreshes every 5 minutes and whenever you open the panel.
 
-- The refresh token is **never** read or used, so Attic Shelf can't interfere with your Claude Code session. If the session expires, the card asks you to open Claude Code.
-- The endpoint (`/api/oauth/usage`) is not officially documented and may change without notice. All code that depends on it is in `Sources/AtticShelfCore/Claude/ClaudeUsageClient.swift`.
+- Usage keeps showing while Claude Code is closed. When the session expires, Attic Shelf renews it and saves the new session back to the keychain, so Claude Code keeps working.
+- It never renews while Claude Code is running — Claude Code does that itself, and two apps renewing at once could sign one of them out.
+- The usage and renewal endpoints are not officially documented and may change without notice. The code that depends on them is in `Sources/AtticShelfCore/Claude/`.
 
 ## Privacy
 

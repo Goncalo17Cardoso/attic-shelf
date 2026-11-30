@@ -22,11 +22,9 @@ struct MenuBarLabel: View {
             return Formatters.percent(services.system.cpu)
         case .battery:
             return services.battery.state.map { "\($0.percent)%" }
-        case .claudeSession:
-            if case .loaded(let usage) = services.claude.state, let session = usage.fiveHour {
-                return Formatters.percent(session.utilization)
-            }
-            return nil
+        case .claudeSession, .claudeWeek, .claudeBoth:
+            guard let usage = services.claude.lastUsage else { return nil }
+            return services.settings.settings.menuBarText.claudeText(for: usage)
         }
     }
 }

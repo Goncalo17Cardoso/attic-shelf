@@ -18,16 +18,36 @@ public enum Module: String, CaseIterable, Codable, Sendable {
 }
 
 public enum MenuBarText: String, CaseIterable, Codable, Sendable {
-    case none, claudeSession, cpu, battery
+    case none, claudeSession, claudeWeek, claudeBoth, cpu, battery
 
     public var title: String {
         switch self {
         case .none: "Nothing"
         case .claudeSession: "Claude session"
+        case .claudeWeek: "Claude week"
+        case .claudeBoth: "Claude session + week"
         case .cpu: "CPU"
         case .battery: "Battery"
         }
     }
+}
+
+extension MenuBarText {
+    /// The Claude text for the menu bar, or nil for non-Claude options or missing data.
+    public func claudeText(for usage: ClaudeUsage) -> String? {
+        let session = usage.fiveHour.map { Formatters.percent($0.utilization) }
+        let week = usage.sevenDay.map { Formatters.percent($0.utilization) }
+        switch self {
+        case .claudeSession: return session
+        case .claudeWeek: return week
+        case .claudeBoth: return [session, week].compactMap { $0 }.joined(separator: " · ").nilIfEmpty
+        default: return nil
+        }
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 extension HotkeyAction: CodingKeyRepresentable {}
