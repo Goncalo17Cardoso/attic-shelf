@@ -105,9 +105,9 @@ enum PreviewRenderer {
             URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
             URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
         ])
-        let notchSize = NotchModel.expandedSize
+        let notchSize = notchModel.expandedSize
         render(
-            NotchView(model: notchModel, claude: claude, onExpandedChange: { _ in })
+            NotchView(model: notchModel, claude: claude, media: NowPlayingStore(), onExpandedChange: { _ in })
                 .frame(width: notchSize.width, height: notchSize.height)
                 .padding(.horizontal, 60).padding(.bottom, 40)
                 .environment(\.colorScheme, .dark),

@@ -10,7 +10,23 @@ final class NotchModel {
     var notchSize = CGSize(width: 185, height: 32)
     var shelf = FileShelf()
 
+    /// Something is playing: the closed island grows "ears" on both sides of the notch.
+    var showsMedia = false
+    /// Something is playing or paused: the open island shows the media row.
+    var hasMediaRow = false
+
     var isExpanded: Bool { isHovering || isDropTargeted }
+
+    static let earWidth: CGFloat = 40
+    static let mediaRowHeight: CGFloat = 74
+
+    var collapsedSize: CGSize {
+        CGSize(width: notchSize.width + (showsMedia ? Self.earWidth * 2 : 0), height: notchSize.height)
+    }
+
+    var expandedSize: CGSize {
+        CGSize(width: 520, height: 196 + (hasMediaRow ? Self.mediaRowHeight : 0))
+    }
 
     static let expandedSize = CGSize(width: 520, height: 196)
 }
@@ -55,7 +71,9 @@ final class NotchController {
         if panel == nil {
             let panel = NotchPanel()
             panel.contentView = NSHostingView(rootView:
-                NotchView(model: model, claude: services.claude, onExpandedChange: { [weak self] in self?.expandedChanged($0) })
+                NotchView(model: model, claude: services.claude, media: services.nowPlaying,
+                          onExpandedChange: { [weak self] in self?.expandedChanged($0) },
+                          onLayoutChange: { [weak self] in self?.relayout() })
                     .environment(\.colorScheme, .dark)
             )
             self.panel = panel
@@ -64,11 +82,22 @@ final class NotchController {
         panel?.orderFrontRegardless()
     }
 
+    /// The closed or open size changed (music started or stopped).
+    private func relayout() {
+        guard let screen = NotchGeometry.notchedScreen(), let notch = NotchGeometry.notchRect(of: screen) else { return }
+        if model.isExpanded || !model.showsMedia {
+            resize(expanded: model.isExpanded, notch: notch)
+        } else {
+            resize(expanded: false, notch: notch)
+        }
+    }
+
     private func expandedChanged(_ expanded: Bool) {
         guard expanded != lastExpanded, let screen = NotchGeometry.notchedScreen(),
               let notch = NotchGeometry.notchRect(of: screen) else { return }
         lastExpanded = expanded
         collapseWork?.cancel()
+        services.nowPlaying.setFast(expanded)
         if expanded {
             model.shelf.pruneMissing()
             resize(expanded: true, notch: notch)
@@ -84,7 +113,7 @@ final class NotchController {
     }
 
     private func resize(expanded: Bool, notch: CGRect) {
-        let size = expanded ? NotchModel.expandedSize : notch.size
+        let size = expanded ? model.expandedSize : model.collapsedSize
         let frame = CGRect(x: notch.midX - size.width / 2, y: notch.maxY - size.height, width: size.width, height: size.height)
         panel?.setFrame(frame, display: true)
     }

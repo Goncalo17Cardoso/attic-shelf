@@ -7,9 +7,12 @@ import UniformTypeIdentifiers
 struct NotchView: View {
     @Bindable var model: NotchModel
     let claude: ClaudeUsageStore
+    let media: NowPlayingStore
     let onExpandedChange: (Bool) -> Void
+    var onLayoutChange: () -> Void = {}
 
-    private var size: CGSize { model.isExpanded ? NotchModel.expandedSize : model.notchSize }
+    private var size: CGSize { model.isExpanded ? model.expandedSize : model.collapsedSize }
+    private var playing: NowPlaying? { media.current.flatMap { $0.isPlaying ? $0 : nil } }
     private var radius: CGFloat { model.isExpanded ? 24 : 10 }
 
     var body: some View {
@@ -19,8 +22,14 @@ struct NotchView: View {
                 .frame(width: size.width, height: size.height)
                 .shadow(color: .black.opacity(model.isExpanded ? 0.35 : 0), radius: 12, y: 6)
 
+            if !model.isExpanded, let playing {
+                CollapsedMedia(item: playing, notchWidth: model.notchSize.width)
+                    .frame(width: size.width, height: size.height)
+                    .transition(.opacity)
+            }
+
             if model.isExpanded {
-                NotchExpandedContent(model: model, claude: claude)
+                NotchExpandedContent(model: model, claude: claude, media: media)
                     .padding(.top, model.notchSize.height + 8)
                     .padding(.horizontal, 22)
                     .frame(width: size.width, height: size.height, alignment: .top)
@@ -42,6 +51,14 @@ struct NotchView: View {
             return true
         }
         .onChange(of: model.isExpanded, initial: true) { _, expanded in onExpandedChange(expanded) }
+        .onChange(of: media.current != nil, initial: true) { _, hasMedia in
+            withAnimation(Motion.spring) { model.hasMediaRow = hasMedia }
+        }
+        .onChange(of: playing != nil, initial: true) { _, isPlaying in
+            withAnimation(Motion.spring) { model.showsMedia = isPlaying }
+        }
+        .onChange(of: model.showsMedia) { onLayoutChange() }
+        .onChange(of: model.hasMediaRow) { onLayoutChange() }
         .foregroundStyle(.white)
         .tint(.white)
     }
@@ -73,8 +90,19 @@ private final class URLCollector: @unchecked Sendable {
 private struct NotchExpandedContent: View {
     @Bindable var model: NotchModel
     let claude: ClaudeUsageStore
+    let media: NowPlayingStore
 
     var body: some View {
+        VStack(spacing: 14) {
+            if let item = media.current {
+                MediaRow(item: item, store: media)
+                    .transition(.opacity)
+            }
+            tools
+        }
+    }
+
+    private var tools: some View {
         HStack(alignment: .top, spacing: 18) {
             ClaudeColumn(store: claude)
                 .frame(width: 128)
@@ -212,6 +240,106 @@ private struct NotchIconButton: View {
                     .background(Circle().fill(.white.opacity(0.1)))
                 Text(label).font(.caption2).foregroundStyle(.white.opacity(0.65))
             }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: Media
+
+private struct Artwork: View {
+    let item: NowPlaying
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if let data = item.artworkData, let image = NSImage(data: data) {
+                Image(nsImage: image).resizable()
+            } else if let url = item.artworkURL {
+                AsyncImage(url: url) { image in image.resizable() } placeholder: { placeholder }
+            } else {
+                placeholder
+            }
+        }
+        .aspectRatio(contentMode: .fill)
+        .frame(width: size, height: size)
+        .clipShape(.rect(cornerRadius: size * 0.22, style: .continuous))
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            Color.white.opacity(0.1)
+            Image(systemName: "music.note").font(.system(size: size * 0.4)).foregroundStyle(.white.opacity(0.6))
+        }
+    }
+}
+
+/// The closed island while music plays: artwork on the left, moving bars on the right.
+private struct CollapsedMedia: View {
+    let item: NowPlaying
+    let notchWidth: CGFloat
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Artwork(item: item, size: 20)
+                .frame(width: NotchModel.earWidth)
+            Spacer().frame(width: notchWidth)
+            Equalizer(isPlaying: item.isPlaying)
+                .frame(width: NotchModel.earWidth)
+        }
+    }
+}
+
+private struct Equalizer: View {
+    let isPlaying: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 0.12, paused: !isPlaying || reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 2) {
+                ForEach(0..<4, id: \.self) { index in
+                    let phase = sin(t * (5 + Double(index) * 1.7) + Double(index))
+                    Capsule()
+                        .fill(.white)
+                        .frame(width: 2.5, height: isPlaying && !reduceMotion ? 5 + 7 * (phase + 1) / 2 : 4)
+                }
+            }
+            .animation(.easeInOut(duration: 0.12), value: t)
+        }
+        .frame(height: 14)
+    }
+}
+
+private struct MediaRow: View {
+    let item: NowPlaying
+    let store: NowPlayingStore
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Artwork(item: item, size: 52)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title).font(.callout.weight(.semibold)).lineLimit(1)
+                Text(item.artist).font(.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Meter(fraction: item.progress(at: context.date))
+                }
+            }
+            HStack(spacing: 14) {
+                control("backward.fill") { store.send(.previous) }
+                control(item.isPlaying ? "pause.fill" : "play.fill", size: 20) { store.send(.playPause) }
+                control("forward.fill") { store.send(.next) }
+            }
+        }
+    }
+
+    private func control(_ symbol: String, size: CGFloat = 14, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: size))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 28, height: 28)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }

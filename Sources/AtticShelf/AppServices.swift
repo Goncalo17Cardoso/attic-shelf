@@ -16,6 +16,7 @@ final class AppServices {
     let cleaning = CleaningController()
     let settings = SettingsStore()
     let cleanup = CleanupStore()
+    let nowPlaying = NowPlayingStore()
     @ObservationIgnored private(set) lazy var notch = NotchController(services: self)
     let outsideClick = OutsideClickGuard()
     weak var panelWindow: NSWindow?
@@ -34,6 +35,7 @@ final class AppServices {
         claude.start()
         battery.start()
         clipboard.start()
+        nowPlaying.start()
         WindowMover.trackActiveApp()
         switcher.install()
         apply(settings.settings)
