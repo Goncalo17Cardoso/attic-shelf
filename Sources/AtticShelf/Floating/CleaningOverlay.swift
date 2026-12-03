@@ -19,14 +19,15 @@ final class CleaningController {
         }
     }
 
-    func start() {
-        guard Accessibility.isTrusted else {
-            Accessibility.request()
-            return
-        }
+    /// Starts the mode. Returns false when the keyboard can't be blocked
+    /// (no Accessibility access), without showing any system prompt.
+    @discardableResult
+    func start() -> Bool {
+        guard Accessibility.isTrusted else { return false }
         cleaner.start()
-        guard cleaner.isActive else { return }
+        guard cleaner.isActive else { return false }
         showOverlay()
+        return true
     }
 
     private func showOverlay() {
@@ -93,15 +94,26 @@ struct CleaningOverlay: View {
 /// The card on the home panel.
 struct CleaningCard: View {
     let controller: CleaningController
+    @State private var trusted = Accessibility.isTrusted
+    @State private var failed = false
 
     var body: some View {
         ModuleCard(title: "Keyboard", systemImage: "keyboard") {
-            Button {
-                controller.start()
-            } label: {
-                Text("Clean keyboard").frame(maxWidth: .infinity)
+            if trusted || Theme.isRenderingPreview {
+                Button {
+                    failed = !controller.start()
+                } label: {
+                    Text("Clean keyboard").frame(maxWidth: .infinity)
+                }
+                .glassButtonStyle()
+                if failed {
+                    Text("Couldn't block the keyboard. Check Accessibility access in System Settings.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            } else {
+                PermissionRow(text: "Blocking the keyboard needs Accessibility access.")
             }
-            .glassButtonStyle()
         }
+        .onAppear { trusted = Accessibility.isTrusted }
     }
 }

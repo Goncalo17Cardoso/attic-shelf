@@ -49,6 +49,8 @@ struct PermissionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(text).font(.callout).foregroundStyle(.secondary)
+            Text("Already on the list? Remove Attic Shelf with – and add it again.")
+                .font(.caption).foregroundStyle(.tertiary)
             Button("Grant Accessibility access") {
                 Accessibility.request()
                 Accessibility.openSettings()

@@ -60,7 +60,7 @@ public final class ClipboardStore {
     public func copyAndPaste(_ item: ClipboardItem) {
         copy(item)
         guard Accessibility.isTrusted else {
-            Accessibility.request()
+            Accessibility.requestOnce()
             return
         }
         Task {

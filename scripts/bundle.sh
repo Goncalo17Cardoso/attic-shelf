@@ -15,7 +15,15 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/AtticShelf"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-codesign --force --sign - "$APP"
+# Sign with a stable certificate when one is available, so macOS keeps
+# Accessibility permission across builds. Falls back to an ad-hoc signature.
+IDENTITY="${SIGNING_IDENTITY:-Attic Shelf Local Signing}"
+if security find-identity -v -p codesigning | grep -q "\"$IDENTITY\""; then
+  codesign --force --sign "$IDENTITY" "$APP"
+else
+  echo "Signing identity \"$IDENTITY\" not found; using an ad-hoc signature."
+  codesign --force --sign - "$APP"
+fi
 echo "Built $APP"
 
 if [[ "${1:-}" == "--zip" ]]; then

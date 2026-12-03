@@ -27,7 +27,7 @@ public enum WindowMover {
     @discardableResult
     public static func apply(_ position: WindowPosition) -> Bool {
         guard Accessibility.isTrusted else {
-            Accessibility.request()
+            Accessibility.requestOnce()
             return false
         }
         guard let window = targetWindow(), let current = frame(of: window) else { return false }
