@@ -24,6 +24,10 @@
 	<string>26.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Attic Shelf asks Finder to empty the Trash, and reads what Spotify or Music is playing to show it in the notch.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Attic Shelf shows a notice in the notch when headphones or other Bluetooth devices connect.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>
