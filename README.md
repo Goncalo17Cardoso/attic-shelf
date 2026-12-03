@@ -35,7 +35,13 @@
   <img src="assets/screenshots/cleanup.png" width="340" alt="Disk cleanup list grouped by category">
 </p>
 
-<p align="center"><sub>Main panel · <code>⌥Tab</code> window switcher · <code>⌃⌥V</code> clipboard history · disk cleanup</sub></p>
+<p align="center">
+  <img src="assets/screenshots/notch.png" width="560" alt="Notch island open, with Claude usage, the file shelf and the disk root button">
+  <br>
+  <img src="assets/screenshots/notch-notice.png" width="480" alt="Notch island showing a charging notice">
+</p>
+
+<p align="center"><sub>Main panel · <code>⌥Tab</code> window switcher · <code>⌃⌥V</code> clipboard history · disk cleanup · notch island</sub></p>
 
 ## Features
 
@@ -48,6 +54,7 @@
 | **Windows** | Snap the active window to halves or quarters, maximize it or center it. |
 | **Switcher** | `⌥Tab` shows every open window, across all apps. |
 | **Keyboard cleaning** | Blocks the keyboard for up to 60 seconds so you can wipe it. Ends early if the Mac goes to sleep. |
+| **Notch island** | On MacBooks with a camera notch but without Apple's Dynamic Island, the notch becomes an island. Closed, it shows what's playing and short notices (charger, low battery, Bluetooth devices, Claude near its limit, copies, cleanup). Hover to open it: media controls, Claude usage, a file shelf to drop files on and drag them anywhere, and a button that opens the root of the disk. |
 | **Disk cleanup** | Finds app caches, logs, temporary files older than 3 days and developer caches (Xcode DerivedData, simulator caches, npm, `~/.cache`). You review the list, pick what goes, and it moves to the Trash. **Empty Trash** asks for confirmation first. |
 
 Everything lives in one panel that opens from the menu bar icon; clicking outside closes it, like a menu. In the settings you can hide or reorder modules, choose the text next to the icon (Claude session, week or both, CPU or battery), change shortcuts and launch the app at login.
@@ -93,9 +100,10 @@ macOS asks for a few permissions. The app only asks when a feature needs one.
 | --- | --- |
 | **Keychain** | Reading the Claude Code session (`Claude Code-credentials`). The app reads it through `/usr/bin/security`, the same tool Claude Code uses to save it, so macOS normally doesn't ask for your password. |
 | **Accessibility** | Moving windows, the `⌥Tab` switcher, pasting from the clipboard history, blocking the keyboard and closing the panel with a click outside it. Enable it in System Settings ▸ Privacy & Security ▸ Accessibility. |
-| **Automation (Finder)** | Only for **Empty Trash** in Disk cleanup. Asked the first time you use it. |
+| **Automation (Finder, Spotify, Music)** | **Empty Trash** in Disk cleanup, and reading what Spotify or Music is playing for the notch island. Asked the first time each is used. |
+| **Bluetooth** | Notch notices when headphones or other devices connect. |
 
-Because the app uses an ad-hoc signature, macOS may ask for Accessibility again after each new build.
+Builds are signed with a stable local certificate when one is available, so Accessibility access carries over between versions. With an ad-hoc signature, macOS asks again after each new build.
 
 ## Shortcuts
 
@@ -130,7 +138,7 @@ The app reads the access token that Claude Code stores in the keychain and asks 
 Sources/
   AtticShelfCore/   UI-free logic, one folder per feature (tested):
                     Claude, System, Battery, Clipboard, Windows, Hotkeys,
-                    Keyboard, Cleanup, Panel, Settings
+                    Keyboard, Cleanup, Notch, Panel, Settings
   AtticShelf/       SwiftUI app: menu bar, panel, cards, floating windows,
                     settings and theme
 Tests/

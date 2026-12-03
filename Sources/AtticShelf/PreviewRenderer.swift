@@ -115,6 +115,17 @@ enum PreviewRenderer {
             to: folder.appending(path: "notch.png")
         )
 
+        let noticeModel = NotchModel()
+        noticeModel.activity = NotchActivity(symbol: "bolt.fill", title: "Charging", detail: "80%")
+        render(
+            NotchView(model: noticeModel, claude: claude, media: NowPlayingStore(), onExpandedChange: { _ in })
+                .frame(width: noticeModel.collapsedSize.width, height: noticeModel.collapsedSize.height)
+                .padding(30)
+                .environment(\.colorScheme, .dark),
+            background: true,
+            to: folder.appending(path: "notch-notice.png")
+        )
+
         try? FileManager.default.removeItem(at: clipboardFolder)
     }
 

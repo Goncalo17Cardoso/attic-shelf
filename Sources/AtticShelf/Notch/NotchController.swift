@@ -14,14 +14,18 @@ final class NotchModel {
     var showsMedia = false
     /// Something is playing or paused: the open island shows the media row.
     var hasMediaRow = false
+    /// A notice shown in the closed island for a few seconds.
+    var activity: NotchActivity?
 
     var isExpanded: Bool { isHovering || isDropTargeted }
 
     static let earWidth: CGFloat = 40
+    static let activityEarWidth: CGFloat = 118
     static let mediaRowHeight: CGFloat = 74
 
     var collapsedSize: CGSize {
-        CGSize(width: notchSize.width + (showsMedia ? Self.earWidth * 2 : 0), height: notchSize.height)
+        let ear = activity != nil ? Self.activityEarWidth : (showsMedia ? Self.earWidth : 0)
+        return CGSize(width: notchSize.width + ear * 2, height: notchSize.height)
     }
 
     var expandedSize: CGSize {
@@ -41,6 +45,7 @@ final class NotchController {
     private var collapseWork: DispatchWorkItem?
     private var observers: [NSObjectProtocol] = []
     private var lastExpanded = false
+    private(set) lazy var events = NotchEventCenter(services: services, model: model)
 
     init(services: AppServices) {
         self.services = services
@@ -80,16 +85,13 @@ final class NotchController {
         }
         resize(expanded: model.isExpanded, notch: notch)
         panel?.orderFrontRegardless()
+        events.start()
     }
 
     /// The closed or open size changed (music started or stopped).
     private func relayout() {
         guard let screen = NotchGeometry.notchedScreen(), let notch = NotchGeometry.notchRect(of: screen) else { return }
-        if model.isExpanded || !model.showsMedia {
-            resize(expanded: model.isExpanded, notch: notch)
-        } else {
-            resize(expanded: false, notch: notch)
-        }
+        resize(expanded: model.isExpanded, notch: notch)
     }
 
     private func expandedChanged(_ expanded: Bool) {

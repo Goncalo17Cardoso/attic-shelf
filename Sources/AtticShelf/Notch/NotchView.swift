@@ -22,7 +22,12 @@ struct NotchView: View {
                 .frame(width: size.width, height: size.height)
                 .shadow(color: .black.opacity(model.isExpanded ? 0.35 : 0), radius: 12, y: 6)
 
-            if !model.isExpanded, let playing {
+            if !model.isExpanded, let activity = model.activity {
+                CollapsedActivity(activity: activity, notchWidth: model.notchSize.width)
+                    .frame(width: size.width, height: size.height)
+                    .transition(.opacity)
+                    .id(activity.title)
+            } else if !model.isExpanded, let playing {
                 CollapsedMedia(item: playing, notchWidth: model.notchSize.width)
                     .frame(width: size.width, height: size.height)
                     .transition(.opacity)
@@ -59,6 +64,8 @@ struct NotchView: View {
         }
         .onChange(of: model.showsMedia) { onLayoutChange() }
         .onChange(of: model.hasMediaRow) { onLayoutChange() }
+        .onChange(of: model.activity) { onLayoutChange() }
+        .animation(Motion.spring, value: model.activity)
         .foregroundStyle(.white)
         .tint(.white)
     }
@@ -342,5 +349,32 @@ private struct MediaRow: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: Notices
+
+/// The closed island while a notice shows: icon and title on the left, detail on the right.
+private struct CollapsedActivity: View {
+    let activity: NotchActivity
+    let notchWidth: CGFloat
+
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: activity.symbol).font(.system(size: 12, weight: .semibold))
+                Text(activity.title).font(.caption.weight(.semibold)).lineLimit(1)
+            }
+            .frame(width: NotchModel.activityEarWidth - 10, alignment: .leading)
+            .padding(.leading, 10)
+            Spacer().frame(width: notchWidth)
+            Text(activity.detail ?? "")
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.75))
+                .lineLimit(1)
+                .frame(width: NotchModel.activityEarWidth - 10, alignment: .trailing)
+                .padding(.trailing, 10)
+        }
     }
 }
