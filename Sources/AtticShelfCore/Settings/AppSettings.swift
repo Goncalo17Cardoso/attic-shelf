@@ -57,6 +57,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var hiddenModules: Set<Module>
     public var menuBarText: MenuBarText
     public var hotkeys: [HotkeyAction: Hotkey]
+    /// The notch island: nil = automatic (on for notched Macs without Apple's island).
+    public var notchIsland: Bool?
 
     public static let `default` = AppSettings(
         modules: Module.allCases,

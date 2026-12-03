@@ -76,6 +76,15 @@ struct SettingsView: View {
                 ForEach(MenuBarText.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .font(.callout)
+            Picker("Notch island", selection: Binding(
+                get: { settings.settings.notchIsland },
+                set: { settings.settings.notchIsland = $0; services.apply(settings.settings) }
+            )) {
+                Text("Automatic").tag(Bool?.none)
+                Text("On").tag(Bool?.some(true))
+                Text("Off").tag(Bool?.some(false))
+            }
+            .font(.callout)
             Toggle("Launch at login", isOn: Binding(
                 get: { launchAtLogin },
                 set: { enabled in

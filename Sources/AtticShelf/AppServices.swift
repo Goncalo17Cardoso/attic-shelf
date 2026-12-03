@@ -16,6 +16,7 @@ final class AppServices {
     let cleaning = CleaningController()
     let settings = SettingsStore()
     let cleanup = CleanupStore()
+    @ObservationIgnored private(set) lazy var notch = NotchController(services: self)
     let outsideClick = OutsideClickGuard()
     weak var panelWindow: NSWindow?
 
@@ -25,6 +26,7 @@ final class AppServices {
     func apply(_ settings: AppSettings) {
         registerHotkeys(settings.hotkeys)
         system.setActive(settings.menuBarText == .cpu, reason: .menuBar)
+        notch.update(setting: settings.notchIsland)
     }
 
     /// Called once the app has finished launching.

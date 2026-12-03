@@ -98,6 +98,23 @@ enum PreviewRenderer {
         cleanup.toggle(cleanupSamples[1])
         render(CleanupListView(store: cleanup).padding(Theme.spacing).frame(width: Theme.panelWidth).padding(14).environment(navigation), background: true, to: folder.appending(path: "cleanup.png"))
 
+        let notchModel = NotchModel()
+        notchModel.isHovering = true
+        notchModel.shelf.add([
+            URL(fileURLWithPath: "/System/Applications/Notes.app"),
+            URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
+            URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
+        ])
+        let notchSize = NotchModel.expandedSize
+        render(
+            NotchView(model: notchModel, claude: claude, onExpandedChange: { _ in })
+                .frame(width: notchSize.width, height: notchSize.height)
+                .padding(.horizontal, 60).padding(.bottom, 40)
+                .environment(\.colorScheme, .dark),
+            background: true,
+            to: folder.appending(path: "notch.png")
+        )
+
         try? FileManager.default.removeItem(at: clipboardFolder)
     }
 

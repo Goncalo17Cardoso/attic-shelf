@@ -29,6 +29,15 @@ import Testing
         #expect(settings.hotkeys == HotkeyAction.defaults)
     }
 
+    @Test func notchSettingDefaultsToAutomaticAndRoundTrips() throws {
+        #expect(AppSettings.default.notchIsland == nil)
+        let old = #"{"modules":["claude"],"hiddenModules":[],"menuBarText":"none","hotkeys":{}}"#
+        #expect(AppSettings.decode(Data(old.utf8)).notchIsland == nil)
+        var settings = AppSettings.default
+        settings.notchIsland = false
+        #expect(AppSettings.decode(try JSONEncoder().encode(settings)).notchIsland == false)
+    }
+
     @Test func unknownJSONGivesDefault() {
         #expect(AppSettings.decode(Data("garbage".utf8)) == .default)
         #expect(AppSettings.decode(Data(#"{"modules":["nope"]}"#.utf8)) == .default)
