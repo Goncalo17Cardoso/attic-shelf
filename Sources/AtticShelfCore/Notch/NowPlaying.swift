@@ -151,6 +151,12 @@ public final class NowPlayingStore {
         }
     }
 
+    /// Shows a fixed item without reading anything (README images).
+    public func showPreview(_ item: NowPlaying) {
+        loop?.cancel()
+        current = item
+    }
+
     /// Faster reads while the island is open.
     public func setFast(_ fast: Bool) { interval = fast ? .seconds(1) : .seconds(2) }
 

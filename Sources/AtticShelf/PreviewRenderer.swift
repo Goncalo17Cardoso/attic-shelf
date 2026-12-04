@@ -105,9 +105,15 @@ enum PreviewRenderer {
             URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
             URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
         ])
+        notchModel.hasMediaRow = true
+        let media = NowPlayingStore()
+        var song = NowPlaying(title: "Midnight Drive", artist: "Neon Coast", album: "", isPlaying: true,
+                              duration: 214, elapsed: 83, artworkURL: nil, app: .spotify)
+        song.readAt = Date()
+        media.showPreview(song)
         let notchSize = notchModel.expandedSize
         render(
-            NotchView(model: notchModel, claude: claude, media: NowPlayingStore(), onExpandedChange: { _ in })
+            NotchView(model: notchModel, claude: claude, media: media, onExpandedChange: { _ in })
                 .frame(width: notchSize.width, height: notchSize.height)
                 .padding(.horizontal, 60).padding(.bottom, 40)
                 .environment(\.colorScheme, .dark),

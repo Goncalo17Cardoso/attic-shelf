@@ -36,7 +36,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/notch.png" width="560" alt="Notch island open, with Claude usage, the file shelf and the disk root button">
+  <img src="assets/screenshots/notch.png" width="560" alt="Notch island open, with media controls, Claude usage, the file shelf and the disk root button">
   <br>
   <img src="assets/screenshots/notch-notice.png" width="480" alt="Notch island showing a charging notice">
 </p>
@@ -54,7 +54,7 @@
 | **Windows** | Snap the active window to halves or quarters, maximize it or center it. |
 | **Switcher** | `⌥Tab` shows every open window, across all apps. |
 | **Keyboard cleaning** | Blocks the keyboard for up to 60 seconds so you can wipe it. Ends early if the Mac goes to sleep. |
-| **Notch island** | On MacBooks with a camera notch but without Apple's Dynamic Island, the notch becomes an island. Closed, it shows what's playing and short notices (charger, low battery, Bluetooth devices, Claude near its limit, copies, cleanup). Hover to open it: media controls, Claude usage, a file shelf to drop files on and drag them anywhere, and a button that opens the root of the disk. |
+| **Notch island** | On MacBooks with a camera notch but without Apple's Dynamic Island, the notch becomes an island. Closed, it shows what's playing and short notices (charger, low battery, Bluetooth devices, Claude near its limit, copies, cleanup). Hover to open it: media controls, Claude usage, a file shelf to drop files on and drag them anywhere, and a button that opens the root of the disk. Spotify and Music are controlled directly, even before anything is playing. Turn it on or off in Settings ▸ Notch island. |
 | **Disk cleanup** | Finds app caches, logs, temporary files older than 3 days and developer caches (Xcode DerivedData, simulator caches, npm, `~/.cache`). You review the list, pick what goes, and it moves to the Trash. **Empty Trash** asks for confirmation first. |
 
 Everything lives in one panel that opens from the menu bar icon; clicking outside closes it, like a menu. In the settings you can hide or reorder modules, choose the text next to the icon (Claude session, week or both, CPU or battery), change shortcuts and launch the app at login.
@@ -75,6 +75,8 @@ Everything lives in one panel that opens from the menu bar icon; clicking outsid
    xattr -dr com.apple.quarantine "/Applications/Attic Shelf.app"
    ```
 
+4. Grant **Accessibility** access when asked (see [Permissions](#permissions)). Updating from 0.1.5 or earlier? Remove Attic Shelf from the Accessibility list with – and add it again, once.
+
 ## Build from source
 
 ```bash
@@ -84,7 +86,7 @@ cd attic-shelf
 open "build/Attic Shelf.app"
 ```
 
-The script builds a universal release binary, assembles `build/Attic Shelf.app` and signs it locally (ad-hoc signature). `./scripts/bundle.sh --zip` also creates the `.zip` for a release.
+The script builds a universal release binary and assembles `build/Attic Shelf.app`. It signs with the code signing identity named in `SIGNING_IDENTITY` (default `Attic Shelf Local Signing`) when your keychain has it, and with an ad-hoc signature otherwise. `./scripts/bundle.sh --zip` also creates the `.zip` for a release.
 
 Run the tests:
 
@@ -100,7 +102,7 @@ macOS asks for a few permissions. The app only asks when a feature needs one.
 | --- | --- |
 | **Keychain** | Reading the Claude Code session (`Claude Code-credentials`). The app reads it through `/usr/bin/security`, the same tool Claude Code uses to save it, so macOS normally doesn't ask for your password. |
 | **Accessibility** | Moving windows, the `⌥Tab` switcher, pasting from the clipboard history, blocking the keyboard and closing the panel with a click outside it. Enable it in System Settings ▸ Privacy & Security ▸ Accessibility. |
-| **Automation (Finder, Spotify, Music)** | **Empty Trash** in Disk cleanup, and reading what Spotify or Music is playing for the notch island. Asked the first time each is used. |
+| **Automation (Finder, Spotify, Music)** | **Empty Trash** in Disk cleanup, and reading and controlling Spotify or Music from the notch island. Asked the first time each is used. |
 | **Bluetooth** | Notch notices when headphones or other devices connect. |
 
 Builds are signed with a stable local certificate when one is available, so Accessibility access carries over between versions. With an ad-hoc signature, macOS asks again after each new build.
@@ -128,7 +130,7 @@ The app reads the access token that Claude Code stores in the keychain and asks 
 
 ## Privacy
 
-- No accounts, no telemetry, no sync. The only network requests go to Anthropic: reading Claude usage and, when needed, renewing the Claude Code session.
+- No accounts, no telemetry, no sync. The only network requests go to Anthropic (reading Claude usage and, when needed, renewing the Claude Code session) and to Spotify, for the artwork of the song that's playing.
 - Clipboard history is stored in `~/Library/Application Support/Attic Shelf/`, readable only by your user. Items that password managers mark as sensitive (`org.nspasteboard.ConcealedType`, `TransientType`, `AutoGeneratedType` and 1Password items) are never saved. Images over 5 MB and text over 1 MB are not written to disk.
 - Disk cleanup only looks inside your home folder and never touches system folders or anything that needs an administrator password. Nothing is deleted without your choice: items go to the Trash first.
 
