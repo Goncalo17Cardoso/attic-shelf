@@ -15,6 +15,7 @@ final class NotchEventCenter: NSObject {
     private var lastClipboardID: UUID?
     private var lastCleanup: CleanupResult?
     private var bluetoothNotification: IOBluetoothUserNotification?
+    private var startedAt: Date?
 
     init(services: AppServices, model: NotchModel) {
         self.services = services
@@ -23,6 +24,7 @@ final class NotchEventCenter: NSObject {
 
     func start() {
         guard timer == nil else { return }
+        startedAt = Date()
         lastBattery = services.battery.state
         lastUsage = services.claude.lastUsage
         lastClipboardID = services.clipboard.history.items.first?.id
@@ -68,10 +70,17 @@ final class NotchEventCenter: NSObject {
         }
     }
 
-    @objc private func deviceConnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+    /// IOBluetooth calls this on a background thread, so it must not touch main-actor state directly.
+    @objc nonisolated private func deviceConnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         let name = device.name ?? "Bluetooth device"
-        MainActor.assumeIsolated {
-            post(NotchActivity(symbol: "headphones", title: name, detail: "Connected"))
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.bluetoothConnected(name) }
         }
+    }
+
+    private func bluetoothConnected(_ name: String) {
+        // Registering reports every device that is already connected; only announce new ones.
+        guard let startedAt, Date().timeIntervalSince(startedAt) > 3 else { return }
+        post(NotchActivity(symbol: "headphones", title: name, detail: "Connected"))
     }
 }
