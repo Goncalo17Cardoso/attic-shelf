@@ -58,3 +58,15 @@ public enum NotchSupport {
         return String(decoding: buffer.prefix { $0 != 0 }, as: UTF8.self)
     }
 }
+
+/// Whether the island should be open for a pointer position (AppKit screen coordinates).
+public enum NotchHover {
+    /// Extra room around the open panel before it closes, so it doesn't flicker at the edge.
+    public static let margin: CGFloat = 6
+
+    public static func shouldExpand(pointer: CGPoint, collapsed: CGRect, expanded: CGRect, isExpanded: Bool) -> Bool {
+        let zone = isExpanded ? expanded.insetBy(dx: -margin, dy: -margin) : collapsed
+        // Include the top edge: the pointer stops at the screen's last row.
+        return pointer.x >= zone.minX && pointer.x <= zone.maxX && pointer.y >= zone.minY && pointer.y <= zone.maxY + 1
+    }
+}

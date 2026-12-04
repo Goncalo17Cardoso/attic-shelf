@@ -83,3 +83,28 @@ import Testing
         #expect(shelf.items == [real])
     }
 }
+
+@Suite struct NotchHoverTests {
+    // Notch on a 982 pt high screen: x 663…848, y 950…982 (AppKit coordinates).
+    let collapsed = CGRect(x: 663, y: 950, width: 185, height: 32)
+    let expanded = CGRect(x: 495.5, y: 786, width: 520, height: 196)
+
+    @Test func entersWhenPointerIsOnTheNotch() {
+        #expect(NotchHover.shouldExpand(pointer: CGPoint(x: 700, y: 970), collapsed: collapsed, expanded: expanded, isExpanded: false))
+        #expect(!NotchHover.shouldExpand(pointer: CGPoint(x: 600, y: 970), collapsed: collapsed, expanded: expanded, isExpanded: false))
+    }
+
+    @Test func staysOpenAnywhereOverThePanel() {
+        #expect(NotchHover.shouldExpand(pointer: CGPoint(x: 520, y: 800), collapsed: collapsed, expanded: expanded, isExpanded: true))
+    }
+
+    @Test func closesWhenPointerLeavesThePanel() {
+        #expect(!NotchHover.shouldExpand(pointer: CGPoint(x: 520, y: 700), collapsed: collapsed, expanded: expanded, isExpanded: true))
+        #expect(!NotchHover.shouldExpand(pointer: CGPoint(x: 1200, y: 970), collapsed: collapsed, expanded: expanded, isExpanded: true))
+    }
+
+    @Test func topEdgeOfTheScreenCounts() {
+        // The pointer can't go above the screen, so the very top row must open it.
+        #expect(NotchHover.shouldExpand(pointer: CGPoint(x: 750, y: 982), collapsed: collapsed, expanded: expanded, isExpanded: false))
+    }
+}

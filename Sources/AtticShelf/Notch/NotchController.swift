@@ -37,15 +37,24 @@ final class NotchModel {
 
 /// A borderless window that sits exactly over the camera notch and grows into
 /// a panel underneath it on hover or when files are dragged onto it.
+/// A borderless window over the camera notch. It never changes size: the island
+/// grows and shrinks inside it. While closed it ignores the mouse, so clicks reach
+/// the menu bar; event monitors watch the pointer to open it on hover or file drags.
 @MainActor
 final class NotchController {
     private let services: AppServices
     let model = NotchModel()
     private var panel: NotchPanel?
-    private var collapseWork: DispatchWorkItem?
+    /// An invisible window exactly over the notch that always takes the pointer and file drags,
+    /// so dragging a file onto the notch opens the island even while it ignores the mouse.
+    private var catcher: NotchPanel?
     private var observers: [NSObjectProtocol] = []
-    private var lastExpanded = false
+    private var monitors: [Any] = []
+    private var notch: CGRect = .zero
     private(set) lazy var events = NotchEventCenter(services: services, model: model)
+
+    /// Big enough for the open island with media and for the widest notice.
+    static let windowSize = CGSize(width: 560, height: NotchModel.expandedSize.height + NotchModel.mediaRowHeight + 12)
 
     init(services: AppServices) {
         self.services = services
@@ -58,8 +67,7 @@ final class NotchController {
         if enabled, let screen {
             show(on: screen)
         } else {
-            panel?.orderOut(nil)
-            panel = nil
+            hide()
         }
         if observers.isEmpty {
             observers.append(NotificationCenter.default.addObserver(
@@ -72,52 +80,85 @@ final class NotchController {
 
     private func show(on screen: NSScreen) {
         guard let notch = NotchGeometry.notchRect(of: screen) else { return }
+        self.notch = notch
         model.notchSize = notch.size
         if panel == nil {
             let panel = NotchPanel()
-            panel.contentView = NSHostingView(rootView:
+            let hosting = NSHostingView(rootView:
                 NotchView(model: model, claude: services.claude, media: services.nowPlaying,
-                          onExpandedChange: { [weak self] in self?.expandedChanged($0) },
-                          onLayoutChange: { [weak self] in self?.relayout() })
+                          onExpandedChange: { [weak self] in self?.expandedChanged($0) })
                     .environment(\.colorScheme, .dark)
             )
+            // The window's size is fixed by us; SwiftUI must not size it.
+            hosting.sizingOptions = []
+            panel.contentView = hosting
             self.panel = panel
         }
-        resize(expanded: model.isExpanded, notch: notch)
+        let size = Self.windowSize
+        panel?.setFrame(CGRect(x: notch.midX - size.width / 2, y: notch.maxY - size.height, width: size.width, height: size.height), display: true)
+        panel?.ignoresMouseEvents = !model.isExpanded
+        if catcher == nil {
+            let catcher = NotchPanel()
+            let view = NotchCatcherView()
+            view.onEnter = { [weak self] dragging in self?.open(dragging: dragging) }
+            catcher.contentView = view
+            self.catcher = catcher
+        }
+        catcher?.setFrame(notch, display: false)
+        catcher?.orderFrontRegardless()
         panel?.orderFrontRegardless()
+        startMonitors()
         events.start()
     }
 
-    /// The closed or open size changed (music started or stopped).
-    private func relayout() {
-        guard let screen = NotchGeometry.notchedScreen(), let notch = NotchGeometry.notchRect(of: screen) else { return }
-        resize(expanded: model.isExpanded, notch: notch)
+    private func hide() {
+        panel?.orderOut(nil)
+        panel = nil
+        catcher?.orderOut(nil)
+        catcher = nil
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors = []
+    }
+
+    private func startMonitors() {
+        guard monitors.isEmpty else { return }
+        let types: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: types, handler: { [weak self] _ in
+            MainActor.assumeIsolated { self?.pointerMoved() }
+        }) { monitors.append(global) }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: types, handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.pointerMoved() }
+            return event
+        }) { monitors.append(local) }
+    }
+
+    /// The island's rect for a size, top-aligned on the notch (AppKit screen coordinates).
+    private func rect(for size: CGSize) -> CGRect {
+        CGRect(x: notch.midX - size.width / 2, y: notch.maxY - size.height, width: size.width, height: size.height)
+    }
+
+    private func pointerMoved() {
+        let open = NotchHover.shouldExpand(
+            pointer: NSEvent.mouseLocation,
+            collapsed: rect(for: model.collapsedSize),
+            expanded: rect(for: model.expandedSize),
+            isExpanded: model.isHovering
+        )
+        guard open != model.isHovering else { return }
+        withAnimation(Motion.spring) { model.isHovering = open }
+        panel?.ignoresMouseEvents = !model.isExpanded
+    }
+
+    private func open(dragging: Bool) {
+        guard !model.isHovering else { return }
+        withAnimation(Motion.spring) { model.isHovering = true }
+        panel?.ignoresMouseEvents = false
     }
 
     private func expandedChanged(_ expanded: Bool) {
-        guard expanded != lastExpanded, let screen = NotchGeometry.notchedScreen(),
-              let notch = NotchGeometry.notchRect(of: screen) else { return }
-        lastExpanded = expanded
-        collapseWork?.cancel()
         services.nowPlaying.setFast(expanded)
-        if expanded {
-            model.shelf.pruneMissing()
-            resize(expanded: true, notch: notch)
-        } else {
-            // Let the closing animation finish before the window shrinks back.
-            let work = DispatchWorkItem { [weak self] in
-                guard let self, !self.model.isExpanded else { return }
-                self.resize(expanded: false, notch: notch)
-            }
-            collapseWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)
-        }
-    }
-
-    private func resize(expanded: Bool, notch: CGRect) {
-        let size = expanded ? model.expandedSize : model.collapsedSize
-        let frame = CGRect(x: notch.midX - size.width / 2, y: notch.maxY - size.height, width: size.width, height: size.height)
-        panel?.setFrame(frame, display: true)
+        panel?.ignoresMouseEvents = !expanded
+        if expanded { model.shelf.pruneMissing() }
     }
 }
 
@@ -135,4 +176,29 @@ final class NotchPanel: NSPanel {
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+}
+
+/// Opens the island when the pointer or a file drag reaches the notch.
+final class NotchCatcherView: NSView {
+    var onEnter: ((Bool) -> Void)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        registerForDraggedTypes([.fileURL])
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) { onEnter?(false) }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        onEnter?(true)
+        return .copy
+    }
 }

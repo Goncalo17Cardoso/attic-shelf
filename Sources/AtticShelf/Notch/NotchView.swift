@@ -9,7 +9,6 @@ struct NotchView: View {
     let claude: ClaudeUsageStore
     let media: NowPlayingStore
     let onExpandedChange: (Bool) -> Void
-    var onLayoutChange: () -> Void = {}
 
     private var size: CGSize { model.isExpanded ? model.expandedSize : model.collapsedSize }
     private var playing: NowPlaying? { media.current.flatMap { $0.isPlaying ? $0 : nil } }
@@ -43,9 +42,6 @@ struct NotchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .contentShape(Rectangle())
-        .onHover { hovering in
-            withAnimation(Motion.spring) { model.isHovering = hovering }
-        }
         .onDrop(of: [.fileURL], isTargeted: Binding(
             get: { model.isDropTargeted },
             set: { targeted in withAnimation(Motion.spring) { model.isDropTargeted = targeted } }
@@ -62,9 +58,6 @@ struct NotchView: View {
         .onChange(of: playing != nil, initial: true) { _, isPlaying in
             withAnimation(Motion.spring) { model.showsMedia = isPlaying }
         }
-        .onChange(of: model.showsMedia) { onLayoutChange() }
-        .onChange(of: model.hasMediaRow) { onLayoutChange() }
-        .onChange(of: model.activity) { onLayoutChange() }
         .animation(Motion.spring, value: model.activity)
         .foregroundStyle(.white)
         .tint(.white)
