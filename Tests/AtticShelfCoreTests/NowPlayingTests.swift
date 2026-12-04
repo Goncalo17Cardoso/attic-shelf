@@ -49,3 +49,26 @@ import Testing
         #expect(NowPlaying.parseMediaRemote([:]) == nil)
     }
 }
+
+@Suite struct MediaRoutingTests {
+    @Test func spotifyIsControlledDirectlyWhenOpen() {
+        #expect(MediaRouting.target(for: .system, running: ["com.spotify.client"]) == .spotify)
+        #expect(MediaRouting.target(for: .spotify, running: ["com.spotify.client"]) == .spotify)
+    }
+
+    @Test func musicWhenItIsTheSource() {
+        #expect(MediaRouting.target(for: .music, running: ["com.apple.Music", "com.spotify.client"]) == .music)
+    }
+
+    @Test func systemWhenNoSupportedAppIsOpen() {
+        #expect(MediaRouting.target(for: .system, running: []) == .system)
+        #expect(MediaRouting.target(for: nil, running: []) == .system)
+    }
+
+    @Test func idleSpotifyStillShowsControls() {
+        let idle = NowPlaying.idle(.spotify)
+        #expect(idle.title == "Spotify")
+        #expect(!idle.isPlaying)
+        #expect(NowPlaying.parseScript("stopped", app: .spotify) == nil)
+    }
+}

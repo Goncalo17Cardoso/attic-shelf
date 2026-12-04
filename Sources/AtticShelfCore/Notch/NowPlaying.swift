@@ -91,6 +91,26 @@ public struct NowPlaying: Equatable, Sendable {
     }
 }
 
+extension NowPlaying {
+    /// An open media app with nothing loaded: shows its controls so playback can start.
+    static func idle(_ app: MediaApp) -> NowPlaying {
+        NowPlaying(title: app.scriptName, artist: "Not playing", album: "", isPlaying: false,
+                   duration: 0, elapsed: 0, artworkURL: nil, app: app)
+    }
+}
+
+/// Which app a play/pause/next/previous goes to.
+public enum MediaRouting {
+    /// Spotify and Music are controlled directly with AppleScript, which macOS always allows;
+    /// the system-wide command is only a fallback.
+    public static func target(for source: MediaApp?, running: Set<String>) -> MediaApp {
+        if let source, source != .system { return source }
+        if running.contains(MediaApp.spotify.bundleID!) { return .spotify }
+        if running.contains(MediaApp.music.bundleID!) { return .music }
+        return .system
+    }
+}
+
 public enum MediaCommand: Sendable {
     case playPause, next, previous
 
@@ -135,7 +155,8 @@ public final class NowPlayingStore {
     public func setFast(_ fast: Bool) { interval = fast ? .seconds(1) : .seconds(2) }
 
     public func send(_ command: MediaCommand) {
-        let app = current?.app ?? .system
+        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        let app = MediaRouting.target(for: current?.app, running: running)
         Task.detached {
             if app == .system {
                 MediaRemote.send(command)
@@ -146,21 +167,27 @@ public final class NowPlayingStore {
         Task { try? await Task.sleep(for: .milliseconds(300)); await read() }
     }
 
+    /// Spotify and Music first (richer and always allowed), then the system-wide source.
     private func read() async {
-        if let info = await MediaRemote.nowPlayingInfo(), let item = NowPlaying.parseMediaRemote(info) {
-            update(item)
-            return
-        }
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         var found: [NowPlaying] = []
+        var idle: NowPlaying?
         for app in [MediaApp.spotify, .music] where running.contains(app.bundleID ?? "") {
             let script = Self.script(for: app)
-            if let output = await Task.detached(operation: { Self.runScript(script) }).value,
-               let item = NowPlaying.parseScript(output, app: app) {
+            let output = await Task.detached(operation: { Self.runScript(script) }).value
+            if let output, let item = NowPlaying.parseScript(output, app: app) {
                 found.append(item)
+            } else if idle == nil {
+                idle = .idle(app)
             }
         }
-        update(found.first(where: \.isPlaying) ?? found.first)
+        if let playing = found.first(where: \.isPlaying) {
+            update(playing)
+        } else if let info = await MediaRemote.nowPlayingInfo(), let item = NowPlaying.parseMediaRemote(info) {
+            update(item)
+        } else {
+            update(found.first ?? idle)
+        }
     }
 
     private func update(_ item: NowPlaying?) {
