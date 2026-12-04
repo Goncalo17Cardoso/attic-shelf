@@ -38,6 +38,8 @@ final class AppServices {
         nowPlaying.start()
         WindowMover.trackActiveApp()
         switcher.install()
+        // The ⌥Tab tap can only be installed once access exists.
+        AccessibilityStatus.shared.onGranted = { [weak self] in self?.switcher.install() }
         apply(settings.settings)
     }
 

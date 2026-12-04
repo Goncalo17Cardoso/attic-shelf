@@ -94,12 +94,12 @@ struct CleaningOverlay: View {
 /// The card on the home panel.
 struct CleaningCard: View {
     let controller: CleaningController
-    @State private var trusted = Accessibility.isTrusted
+    private let access = AccessibilityStatus.shared
     @State private var failed = false
 
     var body: some View {
         ModuleCard(title: "Keyboard", systemImage: "keyboard") {
-            if trusted || Theme.isRenderingPreview {
+            if access.isTrusted || Theme.isRenderingPreview {
                 Button {
                     failed = !controller.start()
                 } label: {
@@ -114,6 +114,6 @@ struct CleaningCard: View {
                 PermissionRow(text: "Blocking the keyboard needs Accessibility access.")
             }
         }
-        .onAppear { trusted = Accessibility.isTrusted }
+        .onAppear { access.refresh() }
     }
 }

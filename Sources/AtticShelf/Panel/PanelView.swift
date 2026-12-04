@@ -25,6 +25,7 @@ struct PanelView: View {
         .background(WindowReader { services.panelWindow = $0 })
         .onAppear {
             services.system.setActive(true)
+            AccessibilityStatus.shared.refresh()
             services.outsideClick.start(
                 panelFrames: { [weak services] in
                     guard let window = services?.panelWindow, window.isVisible else { return [] }

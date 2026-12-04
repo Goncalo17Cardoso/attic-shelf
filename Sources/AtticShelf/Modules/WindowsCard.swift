@@ -2,7 +2,7 @@ import AtticShelfCore
 import SwiftUI
 
 struct WindowsCard: View {
-    @State private var trusted = Accessibility.isTrusted
+    private let access = AccessibilityStatus.shared
     /// Forces the trusted layout (used when rendering README images).
     var previewTrusted = false
 
@@ -21,7 +21,7 @@ struct WindowsCard: View {
 
     var body: some View {
         ModuleCard(title: "Windows", systemImage: "macwindow") {
-            if trusted || previewTrusted {
+            if access.isTrusted || previewTrusted {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                     ForEach(grid, id: \.1) { position, symbol, help in
                         Button { WindowMover.apply(position) } label: {
@@ -39,7 +39,7 @@ struct WindowsCard: View {
                 PermissionRow(text: "Window management needs Accessibility access.")
             }
         }
-        .onAppear { trusted = Accessibility.isTrusted }
+        .onAppear { access.refresh() }
     }
 }
 

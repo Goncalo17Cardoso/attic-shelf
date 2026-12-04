@@ -5,7 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppServices.self) private var services
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var accessibility = Accessibility.isTrusted
+    private let access = AccessibilityStatus.shared
 
     private var settings: SettingsStore { services.settings }
 
@@ -21,7 +21,7 @@ struct SettingsView: View {
             }
             .frame(height: 440)
         }
-        .onAppear { accessibility = Accessibility.isTrusted }
+        .onAppear { access.refresh() }
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -135,7 +135,7 @@ struct SettingsView: View {
             HStack {
                 Text("Accessibility").font(.callout)
                 Spacer()
-                if accessibility {
+                if access.isTrusted {
                     Text("Granted").font(.callout).foregroundStyle(.secondary)
                 } else {
                     Button("Grant access") {
